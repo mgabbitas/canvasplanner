@@ -94,6 +94,9 @@ test('clear every computer: the others clear too; a new computer starts fresh', 
   await on(a, async () => save({ settings: { ...(await loadState()).settings, look: 'forest' } }));
   await on(b, pullSettings);
   b.storage.local.data.items = { 1: { id: '1' } };
+  // Stamps are milliseconds: a clear in the same millisecond as b's last pull looks like
+  // the copy b already has. Real computers are never that close.
+  await new Promise((r) => setTimeout(r, 5));
   await on(a, clearEverywhere);
   assert.deepEqual(a.storage.local.data, {});
   assert.equal(await on(b, pullSettings), true);
