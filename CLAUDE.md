@@ -79,7 +79,10 @@ file and SPEC.md disagree, stop and ask me.
 ## Releasing a new version
 1. Bump `version` in `manifest.json` and `package.json`; add a changelog line to README.
 2. `npm test`, `npm run check:ui`, `npx web-ext lint`, a quick Chromium check (sync,
-   popup, badge), then `npm run build`.
+   popup, badge), then `npm run build` and `npm run shots:store` (look at the shots).
+   Update `STORE.md`, the store kit: "This release" notes, the description if features
+   changed, single-line paragraphs in code blocks. Then give me a short handoff: zip
+   path, screenshot folder, and which STORE.md blocks changed and need pasting where.
 3. I upload `web-ext-artifacts/planner_for_canvas-<version>.zip` at addons.mozilla.org
    (listed, "On this site", since 1.4.1) and the same zip to the Chrome Web Store
    developer dashboard (see `STORE.md`). For hand installs, I download the signed

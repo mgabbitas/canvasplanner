@@ -1,6 +1,6 @@
 // Store screenshots: the real page with a made-up semester (no real classes or
 // assignments), captured in headless Firefox at 1280x800 for addons.mozilla.org and the
-// Chrome Web Store. Usage: npm run shots:store  -> web-ext-artifacts/store/
+// Chrome Web Store. Usage: npm run shots:store  -> web-ext-artifacts/store/<version>/
 process.env.TZ = process.env.TZ || 'America/Denver';
 import { createServer } from 'node:http';
 import { spawn, execFileSync } from 'node:child_process';
@@ -10,7 +10,9 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
-const OUT = join(REPO, 'web-ext-artifacts/store');
+const VERSION = JSON.parse(readFileSync(join(REPO, 'manifest.json'), 'utf8')).version;
+const OUT = join(REPO, 'web-ext-artifacts/store', VERSION);
+const rel = (name) => `web-ext-artifacts/store/${VERSION}/${name}`;
 const { normalizeAssignment } = await import(join(REPO, 'src/sync/normalize.js'));
 const { mergeCourse } = await import(join(REPO, 'src/storage/merge.js'));
 const { migrate } = await import(join(REPO, 'src/storage/schema.js'));
@@ -144,7 +146,7 @@ const SHOTS = [
 ];
 for (const [name, path] of SHOTS) {
   await shot(join(OUT, `${name}.png`), origin + path, '1280,800');
-  console.log(`web-ext-artifacts/store/${name}.png`);
+  console.log(rel(`${name}.png`));
 }
 // The toolbar popup, centered on a 1280x800 backdrop.
 const popup = join(work, 'popup.png');
@@ -152,18 +154,18 @@ await shot(popup, `${origin}/src/popup/shot.html${q}&mode=light`, '340,430');
 execFileSync('magick', ['-size', '1280x800', 'gradient:#eaf1fb-#c9daf3',
   '(', popup, '-bordercolor', '#d0d7e2', '-border', '1', '(', '+clone', '-background', '#1e3a6b', '-shadow', '35x14+0+8', ')',
   '+swap', '-background', 'none', '-layers', 'merge', ')', '-gravity', 'center', '-compose', 'over', '-composite', join(OUT, '6-popup.png')]);
-console.log('web-ext-artifacts/store/6-popup.png');
+console.log(rel('6-popup.png'));
 
 server.close();
 rmSync(work, { recursive: true, force: true });
 
 // Chrome Web Store promo tile (440x280).
 execFileSync('rsvg-convert', ['-w', '440', '-h', '280', join(REPO, 'tools/store-shots/promo-tile.svg'), '-o', join(OUT, 'promo-tile-440x280.png')]);
-console.log('web-ext-artifacts/store/promo-tile-440x280.png');
+console.log(rel('promo-tile-440x280.png'));
 
 // Chrome Web Store icon: 128x128 with the logo at 96x96 and 16px of transparent padding.
 const icon96 = join(tmpdir(), 'planner-icon-96.png');
 execFileSync('rsvg-convert', ['-w', '96', '-h', '96', join(REPO, 'icons/logo.svg'), '-o', icon96]);
 execFileSync('magick', [icon96, '-background', 'none', '-gravity', 'center', '-extent', '128x128', join(OUT, 'store-icon-128.png')]);
 rmSync(icon96);
-console.log('web-ext-artifacts/store/store-icon-128.png');
+console.log(rel('store-icon-128.png'));
