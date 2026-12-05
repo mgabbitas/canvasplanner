@@ -13,6 +13,17 @@ async function go(hash) { location.hash = hash; await wait(250); }
 
 async function runEmpty() {
   await waitFor('.welcome');
+  {
+    document.querySelector('[data-key="try-demo"]').click();
+    await waitFor('[data-key="demo-note"]');
+    check('example: classes and note show', !!document.querySelector('[data-key="demo-note"]') && $$('.legend li').length === 5, `${$$('.legend li').length} classes`);
+    check('example: sidebar says so', /Example semester/.test(document.querySelector('.side-sync')?.textContent ?? '') && !document.querySelector('[data-key="sync"]'));
+    check('example: no school saved', window.__store.demo === true && !window.__store.canvas?.host);
+    document.querySelector('[data-key="demo-leave"]').click();
+    await waitFor('.welcome');
+    await wait(100);
+    check('example: leaving it clears it', !!document.querySelector('[data-key="try-demo"]') && !window.__store.demo && !Object.keys(window.__store.items ?? {}).length);
+  }
   check('welcome shown', !!document.querySelector('.welcome'));
   check('welcome asks for the school first', !!document.querySelector('[data-key="school-input"]') && !document.querySelector('[data-key="welcome-sync"]'));
   const input = document.querySelector('[data-key="school-input"]');
@@ -28,6 +39,8 @@ async function runEmpty() {
   check('school saved from a pasted link', window.__store.canvas?.host === 'byui.instructure.com', JSON.stringify(window.__store.canvas));
   check('welcome shows offline error', /Couldn't reach Canvas/.test(document.querySelector('.welcome')?.textContent ?? ''));
   check('welcome sync button', !!document.querySelector('[data-key="welcome-sync"]'));
+  // The example is only offered before a school is chosen.
+  check('no example once a school is saved', !document.querySelector('[data-key="try-demo"]'));
   report.errors = window.__errors;
 }
 

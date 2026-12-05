@@ -1,7 +1,7 @@
 // Shared page state and the actions that change it. Every view module imports `app`
 // and these helpers; planner.js sets app.render.
 import { planningWeek, toLocalDate } from '../planner/dates.js';
-import { loadState, save } from '../storage/store.js';
+import { loadState, save, endDemo, startDemo } from '../storage/store.js';
 import { pruneWeekState, pruneDayLog } from '../storage/schema.js';
 import { plannedToday, dayStreak, weekStreak } from '../planner/streaks.js';
 import { runSync, schoolOrigins } from '../sync/run.js';
@@ -144,9 +144,25 @@ export async function sync() {
 
 /** Save your school's Canvas host, then sync. Changing schools clears what belonged to the old one (see changeSchool). */
 export async function setSchool(host) {
+  if (await endDemo()) app.state = await loadState(); // the example semester goes first
   const changed = app.state.canvas.host && app.state.canvas.host !== host;
   await saveState(changed ? changeSchool(app.state, host) : { canvas: { host } });
   await sync();
+}
+
+/** "See an example semester": made-up classes until you connect your own Canvas. */
+export async function tryDemo() {
+  await startDemo();
+  app.state = await loadState();
+  location.hash = '';
+  app.render();
+}
+
+/** Leave the example semester for the welcome card (your own school next). */
+export async function leaveDemo() {
+  await endDemo();
+  app.state = await loadState();
+  app.render();
 }
 
 /** Ask the browser for access to Canvas (must run straight from a click), then sync. */

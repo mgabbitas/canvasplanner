@@ -6,7 +6,8 @@
   const origError = console.error;
   console.error = (...a) => { window.__errors.push(`console.error: ${a.join(' ')}`); origError(...a); };
   const xhr = new XMLHttpRequest();
-  xhr.open('GET', '/data.json', false);
+  const demo = new URLSearchParams(location.search).has('demo');
+  xhr.open('GET', demo ? '/data-demo.json' : '/data.json', false);
   xhr.send();
   const q = new URLSearchParams(location.search);
   // ?empty: first run. ?loginerror / ?noaccess: first run after a failed sync.
@@ -34,6 +35,8 @@
   if (q.has('holiday') && store.settings) store.settings.holidayLooks = true;
   // ?semester: the forecast panel on Semester.
   if (q.has('semester') && store.settings) store.settings.forecastView = 'semester';
+  // ?grades: Show grades on.
+  if (q.has('grades') && store.settings) store.settings.showGrades = true;
   // ?newuser: a fresh install that just synced (gets the tour, not What's new).
   if (q.has('newuser')) store.onboarding = { seenVersion: '1.3.0', toured: false };
   // ?roomy: 8 hours every day, so today isn't over capacity.

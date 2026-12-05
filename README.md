@@ -30,6 +30,9 @@ Wednesday instead of piling up on Saturday.
   Click them to see your best streaks and which recent weeks and days counted.
 - **Learns your pace.** When you check something off you can log how long it took. The
   Stats page shows your real averages and suggests better time estimates.
+- **Shows your grades over time.** With **Show grades** on, Stats has a chart of each
+  class grade over the semester and tells you what you need on the rest ("84% on the
+  20 assignments left") to finish where you want.
 - **Stays private.** It only reads your assignments, using your normal Canvas login.
   Nothing is sent anywhere else, and it never submits or changes anything in Canvas.
   Details in the [privacy policy](PRIVACY.md).
@@ -55,6 +58,8 @@ way. Your settings and history are kept.
 
 ## Using it
 
+- **Just looking?** On the first screen, **See an example semester** shows the planner
+  with made-up classes. **Use my Canvas** clears it when you're ready.
 - **Check off** an item when you finish it. A message pops up with **Undo** and **Log
   time**; logging is optional but makes your estimates better over time. If you opened
   the assignment from the planner or the toolbar button earlier that day, Log time starts

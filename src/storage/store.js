@@ -3,6 +3,7 @@
 // settingssync.js for what goes there).
 import { migrate, validateSettings, SCHEMA_VERSION } from './schema.js';
 import { DEFAULT_SETTINGS } from './defaults.js';
+import { sampleState } from './sample.js';
 import {
   toSyncPayload, fromSyncPayload, syncKeys, clearedPayload, hasSyncedCopy, shouldPush,
 } from './settingssync.js';
@@ -86,6 +87,23 @@ export async function pullSettings() {
     console.warn(`Settings sync skipped: ${e?.message ?? e}`);
   }
   return false;
+}
+
+/** Load the example semester (made-up classes) on a computer with no school yet. */
+export async function startDemo(now = Date.now()) {
+  await save(sampleState(now), { fromSync: true });
+}
+
+/**
+ * Leave the example semester: its classes, assignments and history go; your settings,
+ * themes and onboarding stay. Does nothing when the example isn't showing.
+ */
+export async function endDemo() {
+  const s = migrate(await browser.storage.local.get(null));
+  if (!s.demo) return false;
+  await browser.storage.local.clear();
+  await save({ settings: s.settings, onboarding: s.onboarding, syncDevice: s.syncDevice, settingsSyncedAt: s.settingsSyncedAt }, { fromSync: true });
+  return true;
 }
 
 /** Clear all data on this computer only: sync is switched off here so nothing comes back. */

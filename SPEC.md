@@ -50,6 +50,30 @@ worth 5% or more show a "N% of grade" chip; Catch up is ordered by share (larges
 first), Up next stays today's own work. Class scores show in the sidebar only after
 **Show grades** (setting `showGrades`, off by default).
 
+Grade stats (1.8, decided 2026-12-05; `src/planner/gradestats.js`). Sync keeps each
+assignment's `submission.score`, `graded_at` and `excused`. A score in `pending_review`
+(a quiz still being graded by hand) counts as not graded yet, and 0-point items with a
+score add to it (extra credit): that's how Canvas computes it. Checked against all 7
+real classes in `test/fixtures/canvas-dump-2026-12-05.json` (all within 0.4 points; the
+one off has drop rules). Per class with a score: our grade from graded work (as above,
+weighted or not); a history, one point per day a grade came back (graded date, else
+submitted, else due); and a projection, final grade = A + B x your average on
+everything not graded yet, so "what you need for target T" is (T - A) / B. Targets: 95,
+90 ... 60, default the highest at or below your grade. A class whose grade differs from
+Canvas's by more than 1 point shows Canvas's score only, no chart or target. On Stats,
+behind Show grades: a card per class with Canvas's score, the line chart and the target
+picker ("You need 84% on average on the 20 assignments left", or "You'll stay there
+even with zeros" / "Out of reach unless there's extra credit" / "Nothing left").
+
+Example semester (1.8, decided 2026-12-05; `src/storage/sample.js`). "See an example
+semester" on the welcome card (before a school is chosen) loads five made-up classes
+built as Canvas data and put through the real sync code: 14-week term, this is week 6,
+past work done by Tuesday of its week and graded, this week's left work fits the hours
+until the target day, exams and projects ahead. Stored with `demo: true` and no school.
+A banner and the sidebar say "Example semester" with **Use my Canvas**, which clears it
+(classes, items, history) and keeps settings and onboarding; choosing a school or
+visiting Canvas does the same first. The store screenshots use the same data.
+
 Confirmed from real data (see `test/fixtures/`):
 - Fields: `id`, `name`, `due_at` (UTC ISO), `unlock_at`, `lock_at`, `points_possible`,
   `submission_types` (array), `submission.workflow_state`, `submission.submitted_at`,

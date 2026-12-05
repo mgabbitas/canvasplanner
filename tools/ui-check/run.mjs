@@ -76,6 +76,11 @@ const work = mkdtempSync(join(tmpdir(), 'canvasplanner-ui-'));
 const site = join(work, 'site');
 cpSync(join(REPO, 'src'), join(site, 'src'), { recursive: true });
 writeFileSync(join(site, 'data.json'), JSON.stringify(buildState()));
+// The example semester (?demo), on a fixed Tuesday 10 AM.
+const { sampleState } = await import(join(REPO, 'src/storage/sample.js'));
+const DEMO_NOW = new Date('2026-12-08T10:00:00').getTime();
+// Already toured, so screenshots show the page, not the tour.
+writeFileSync(join(site, 'data-demo.json'), JSON.stringify({ ...migrate({ ...sampleState(DEMO_NOW), onboarding: { seenVersion: '9.0.0', toured: true } }), checkNow: DEMO_NOW }));
 for (const f of ['stub.js', 'clickthrough.js']) cpSync(new URL(f, import.meta.url), join(site, 'src/ui', f));
 const page = readFileSync(join(site, 'src/ui/planner.html'), 'utf8').replace(
   '<script type="module" src="planner.js"></script>',
@@ -178,7 +183,7 @@ if (process.argv.includes('--screenshot')) {
     ['neon-appearance', 'settings/appearance', '1400,1000', '?look=neon'], ['welcome', '', '1400,800', '?empty'],
     ['general', 'settings/general', '1400,1000', ''], ['general-dark', 'settings/general', '1400,1000', '?mode=dark'],
     ['stats-dark', 'stats', '1400,1700', '?mode=dark'], ['welcome-dark', '', '1400,800', '?empty&mode=dark'],
-    ['semester', '', '1400,1000', '?semester'], ['semester-dark', '', '1400,1000', '?semester&mode=dark&look=ocean'], ['newtab-off', '', '1400,800', '?newtaboff'], ['newtab-off-dark', '', '1400,800', '?newtaboff&mode=dark']]) {
+    ['demo', '', '1400,1000', '?demo'], ['demo-semester', '', '1400,1000', '?demo&semester&mode=dark'], ['demo-stats', 'stats', '1400,1800', '?demo&grades'], ['demo-stats-dark', 'stats', '1400,1800', '?demo&grades&mode=dark'], ['demo-stats-narrow', 'stats', '700,1800', '?demo&grades'], ['demo-welcome', '', '1400,800', '?empty'], ['semester', '', '1400,1000', '?semester'], ['semester-dark', '', '1400,1000', '?semester&mode=dark&look=ocean'], ['newtab-off', '', '1400,800', '?newtaboff'], ['newtab-off-dark', '', '1400,800', '?newtaboff&mode=dark']]) {
     const file = join(REPO, 'web-ext-artifacts', `ui-${name}.png`);
     await new Promise((r) => firefox(['--screenshot', file, '--window-size', size, `${base}${query ?? ''}#${hash}`]).on('exit', r));
     console.log(`Screenshot: ${file}`);

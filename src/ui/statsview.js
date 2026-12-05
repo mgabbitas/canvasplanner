@@ -4,6 +4,7 @@ import { el, WEEKDAYS, TYPE_LABELS, minutesLabel, dayLabel } from './dom.js';
 import { courseColor } from './theme.js';
 import { streaks, plural } from './app.js';
 import { icon } from './icons.js';
+import { renderGrades } from './gradesview.js';
 
 const NEEDS_TIME_DAYS = 30;
 const RECENT_WEEKS = 8;
@@ -139,6 +140,7 @@ export function renderStats(ctx) {
 
   return [
     section('Overview', streakCards, streakHelp, summary),
+    renderGrades(),
     section('By class', statTable(stats.byCourse, { nameOf: ctx.courseName, colorOf, header: 'Class' }),
       suggestions.length
         ? el('p', { className: 'hint' }, `${suggestions.length} suggested rule${suggestions.length === 1 ? '' : 's'} from your logged times: `,

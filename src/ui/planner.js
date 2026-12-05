@@ -14,7 +14,7 @@ import { renderClass, emptyClassFilter } from './classview.js';
 import { applyTheme } from './theme.js';
 import { app, view, settingsTab, classId, saveState, sync, courseName, recordDay, firstRun } from './app.js';
 import { finishDay, openLog, panel } from './items.js';
-import { setNavOpen, renderSidebar, renderHeader, renderWelcome } from './shell.js';
+import { setNavOpen, renderSidebar, renderHeader, renderWelcome, renderDemoNote } from './shell.js';
 import { renderBanners, renderPullCard, renderForecast, renderDayLayout } from './week.js';
 import { renderExams } from './exams.js';
 import { renderThemeOffer } from './offers.js';
@@ -118,7 +118,7 @@ function render() {
   } else {
     // One friendly card at a time: What's new first, then a theme offer another day.
     const whatsNew = renderWhatsNew();
-    fill('banners', [renderLateNight(), whatsNew, whatsNew ? null : renderThemeOffer(), ...renderBanners(p)]);
+    fill('banners', [renderDemoNote(), renderLateNight(), whatsNew, whatsNew || app.state.demo ? null : renderThemeOffer(), ...renderBanners(p)]);
     fill('days', days('plan'));
     fill('extras', [
       panel("Won't fit by the target day", p.overflow, 'plan', true),

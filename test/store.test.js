@@ -2,7 +2,7 @@ process.env.TZ = 'America/Denver';
 // Settings sync end to end: two fake computers sharing one browser.storage.sync.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { save, loadState, pullSettings, clearThisComputer, clearEverywhere } from '../src/storage/store.js';
+import { save, loadState, pullSettings, clearThisComputer, clearEverywhere, startDemo, endDemo } from '../src/storage/store.js';
 import { SCHEMA_VERSION } from '../src/storage/schema.js';
 
 function area(data = {}) {
@@ -104,4 +104,23 @@ test('clear every computer: the others clear too; a new computer starts fresh', 
   assert.equal((await settingsOf(b)).look, 'plain');
   const c = computer();
   assert.equal(await on(c, pullSettings), false);
+});
+
+test('example semester: starts without a school, leaving it keeps your settings only', async () => {
+  const { computer } = world();
+  const a = computer();
+  await on(a, async () => {
+    await save({ settings: { ...(await loadState()).settings, look: 'forest' } });
+    await startDemo(new Date(2026, 11, 5, 10).getTime());
+    const s = await loadState();
+    assert.equal(s.demo, true);
+    assert.equal(s.canvas.host, null);
+    assert.ok(Object.keys(s.items).length > 100);
+    assert.equal(s.settings.look, 'forest'); // the example doesn't touch your settings
+    assert.equal(await endDemo(), true);
+    const after = await loadState();
+    assert.deepEqual([after.demo, Object.keys(after.items).length, Object.keys(after.courses).length, after.meta.lastSyncAt], [false, 0, 0, null]);
+    assert.equal(after.settings.look, 'forest');
+    assert.equal(await endDemo(), false); // not showing: nothing happens
+  });
 });

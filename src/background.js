@@ -2,7 +2,7 @@
 // session) or sync quietly if the data is stale. Also keeps the toolbar badge (today's
 // remaining homework) up to date.
 import './browser.js';
-import { loadState, save, pullSettings } from './storage/store.js';
+import { loadState, save, pullSettings, endDemo } from './storage/store.js';
 import { runSync } from './sync/run.js';
 import { onSchool, normalizeHost } from './sync/school.js';
 import { todaySummary, badgeText } from './planner/today.js';
@@ -23,6 +23,8 @@ async function openPlannerOnce(query) {
 browser.runtime.onMessage.addListener(async (msg, sender) => {
   // Only our own content script, only from your school's Canvas.
   if (msg?.type !== 'canvas-visit' || sender.id !== browser.runtime.id) return;
+  // Looking at the example semester and now on Canvas: your real classes replace it.
+  await endDemo();
   const { settings, meta, canvas } = await loadState();
   if (!canvas.host) {
     // No school chosen yet: the Canvas you're logged in to is your school. Save it and

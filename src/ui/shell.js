@@ -6,7 +6,7 @@ import { openTaskForm } from './taskform.js';
 import { aheadText } from './notes.js';
 import { ACCESS_MESSAGE, isLoginError } from '../sync/canvas.js';
 import { canvasBase, normalizeHost } from '../sync/school.js';
-import { app, IS_FIREFOX, BROWSER, view, classId, timeAgo, courseName, sync, allowCanvasAccess, setSchool, changeExtraDays, homework, itemCount, streaks, plural, firstRun, required, sumMinutes, saveState } from './app.js';
+import { app, IS_FIREFOX, BROWSER, tryDemo, leaveDemo, view, classId, timeAgo, courseName, sync, allowCanvasAccess, setSchool, changeExtraDays, homework, itemCount, streaks, plural, firstRun, required, sumMinutes, saveState } from './app.js';
 
 const NAV = [
   ['', 'this', 'This week', 'week'],
@@ -41,7 +41,9 @@ export function renderSidebar() {
   const v = view();
   const meta = app.state.meta;
   const error = app.syncMessage || meta.lastError;
-  const status = app.syncing
+  const status = app.state.demo
+    ? el('span', {}, 'Example semester')
+    : app.syncing
     ? syncProgress()
     : error
       ? el('span', { className: 'error' }, error, isLoginError(error) ? [' ', loginLink()] : null,
@@ -91,7 +93,9 @@ export function renderSidebar() {
     el('div', { className: 'side-sync' },
       el('div', { className: 'sync-status' }, status),
       // Before the first sync the welcome card has the button.
-      firstRun() ? null : el('button', { onclick: sync, disabled: app.syncing, 'data-key': 'sync' }, icon('sync'), el('span', {}, app.syncing ? 'Syncing…' : 'Sync now')),
+      app.state.demo
+        ? el('button', { onclick: leaveDemo, 'data-key': 'leave-demo' }, 'Use my Canvas')
+        : firstRun() ? null : el('button', { onclick: sync, disabled: app.syncing, 'data-key': 'sync' }, icon('sync'), el('span', {}, app.syncing ? 'Syncing…' : 'Sync now')),
     ),
   ];
 }
@@ -161,6 +165,9 @@ export function renderWelcome() {
       el('p', { className: 'hint' }, "Or type your school's Canvas address (what you see in the address bar on Canvas):"),
       schoolForm({ value: suggested, button: 'Save and sync' }),
       el('p', { className: 'hint' }, 'The planner uses your existing Canvas login in this browser and only reads your assignments.'),
+      el('p', { className: 'hint' }, 'Just looking? ',
+        el('button', { type: 'button', className: 'link', onclick: tryDemo, 'data-key': 'try-demo' }, 'See an example semester'),
+        ' with made-up classes.'),
       el('p', { className: 'hint' }, 'The planner is also your new tab page. You can turn that off in Settings → General.'));
   }
   return el('section', { className: 'panel welcome' },
@@ -182,6 +189,14 @@ export function renderWelcome() {
         ),
       ),
   );
+}
+
+/** While the example semester shows: what it is, and the way to your own classes. */
+export function renderDemoNote() {
+  if (!app.state.demo) return null;
+  return el('div', { className: 'banner offer', 'data-key': 'demo-note' },
+    el('span', {}, el('strong', {}, 'Example semester. '), 'Made-up classes: check things off, move them, try the Semester view and Stats.'),
+    el('button', { className: 'primary', onclick: leaveDemo, 'data-key': 'demo-leave' }, 'Use my Canvas'));
 }
 
 /** The two streak counters, side by side. `lit` when this week / today already counts. */

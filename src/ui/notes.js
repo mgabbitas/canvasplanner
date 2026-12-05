@@ -89,7 +89,7 @@ export function renderWhatsNew() {
 export async function settleOnboarding() {
   const o = app.state.onboarding;
   if (o.toured !== null) return;
-  const existing = Boolean(app.state.meta.lastSyncAt);
+  const existing = Boolean(app.state.meta.lastSyncAt) && !app.state.demo; // the example semester is a new user
   app.state.onboarding = { seenVersion: existing ? o.seenVersion : version(), toured: existing };
   await save({ onboarding: app.state.onboarding });
 }
