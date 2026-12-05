@@ -33,12 +33,25 @@ Bug hunt and design review done 2026-11-20, all fixed: settings sync reworked (a
 
 **1.7 status (2026-11-20, end of session): released on AMO and GitHub.** 1.7.0 is uploaded to AMO, pushed (main at e94beb7), and GitHub Release v1.7.0 has the signed file as `canvas-planner.xpi` (the README's latest/download link serves it; checked). Release notes are on the GitHub Release.
 Still to do:
-- Chrome Web Store: Chrome hasn't finished reviewing the previous upload. Once it has, upload `web-ext-artifacts/planner_for_canvas-1.7.0.zip`, and paste the 1.7.0 description, the "storage" justification (both in STORE.md) and PRIVACY.md (plain text) into the listing.
+- Chrome Web Store: **done** (1.7.0 live, confirmed 2026-12-05). Was: Chrome hadn't finished reviewing the previous upload. Once it has, upload `web-ext-artifacts/planner_for_canvas-1.7.0.zip`, and paste the 1.7.0 description, the "storage" justification (both in STORE.md) and PRIVACY.md (plain text) into the listing.
 - Michael's manual checks in Chromium and Firefox: his two real exams in the Exams card; open an item from the popup, wait, check it off, Log time starts with the measured time; streak card opens Stats; settings sync between two browsers signed in to the same account (set up the second one fresh: it must take your settings, not reset the first); Clear this computer leaves the other alone; the review invite shows once on a check-off and its link opens the right store page; switch "Show the planner on new tabs" off and open a new tab (blank page with Open planner; toolbar still opens the planner); AMO didn't flag data collection for storage.sync (manifest says data_collection_permissions "none"; not verified).
 - Watch after release: settings sync between real browsers (how Firefox/Chrome deliver synced data to a new computer wasn't testable here), and how grade chips look in weighted classes.
 - Not verified: whether Firefox Settings → Home lets you pick another new tab while an add-on controls it (thought to show only "Disable extension"); the help text doesn't claim either way.
 - Dev notes: `npm run check:ui` pins the page clock to the Monday after the fixture snapshot (tools/ui-check/run.mjs CHECK_DAY); script-driven screenshots (task form, review invite) hold the load event with a slow image so their script runs first.
 - Local branch `backup-before-scrub` (pre-scrub history from 1.6.0): never push it; delete only when Michael says.
+
+**Showcase 2026-12-09** (student showcase, students and faculty; live demo on Michael's laptop plus people installing). Release the new things first.
+- Demo/sample data, the Semester view, polish. Not Readings, the layout pass or Stats (talking points for "what's next").
+
+**Canvas capture 2026-12-05** (`tools/fixture-explore.js` → `test/fixtures/canvas-explore.json`, a sample of every student endpoint). What it showed:
+- Term dates: yes, see Semester view.
+- Canvas's own Planner items: only assignments and quizzes. BYU-I pages have no to-do dates, so no shortcut for Readings.
+- Modules: 81 Pages, 28 links, 112 assignments in 8 classes. 27 completed "mark as done" requirements, likely readings: Readings via modules works, with done state, but module items have no dates.
+- Course progress (module requirements done/total) per class, e.g. 56 of 64. Possible "class progress" bar.
+- The user's Canvas course colors (`users/self/colors`): the planner could match them.
+- Not useful at BYU-I: calendar events (none), classic quiz time limits (none set), grading periods (none). Pages and quizzes lists are hidden (404) in 6 of 8 classes.
+
+**Phones** (asked 2026-12-05). Chrome on phones has no extensions; iPhone needs a Safari app through the App Store. Firefox for Android does run extensions: mark the add-on Android-compatible on AMO, no new-tab override there (open the planner from the toolbar menu), the narrow layout has to work at phone width. Needs testing on a real Android phone first. After the showcase.
 
 **Next update**
 - Split picker (2026-11-16): "Split across days…" in the ⋮ menu opens a small form like Add task, with mini day cards (a touch smaller than the top ones) showing each day's free time. Tap the days you want; the number of days is the number of parts, split evenly. The planner's own suggestion starts selected, so one click confirms. Days it can't go on (before it opens, after it's due, days off) are greyed out. Each part goes on its chosen day like a moved item; if that day passes undone, the planner places the part as usual. Old splits (a count, no days) keep working. Each part can be moved like any item (Move to, Let the planner decide, Start one from tomorrow). **Done 2026-11-16.**
@@ -51,6 +64,7 @@ Still to do:
 - Theme icons (leaf, pumpkin, snowflake, star next to the name, `icons.js` LOOK_ICONS). **Decided 2026-11-11: (b) + (c).** Redraw the set in one style matching the logo (same stroke and size, filled, theme color), and show one only on holiday looks (Halloween, Thanksgiving, Christmas, July 4), not plain Fall. Keep them simple; that's what's nice about them. Same rule for the bars: plain Fall gets plain solid progress bars; the striped "fancy" bars only on Thanksgiving (today `planner.css` ~line 581 gives Fall and Thanksgiving the same stripes). Plain looks plain, holiday looks festive. **Done 2026-11-16**, with changes you asked for: the Christmas theme keeps its stripes and snowflake, and Christmas Day adds a tree icon, gold in the stripes and more snow. Patriotic has no icon and gives each day's bar a turn as red-and-white stripes, white, or blue (red striped, since solid red means over).
 - Forecast bars look flat in grey, mostly in light mode. Grey was picked so amber "too much" days stand out in every theme. Ideas: a soft tint of the theme accent at low strength (check it doesn't blend with amber in Fall/Halloween), or a darker/warmer grey just for light mode. A tweak, not a redesign. **Done 2026-11-16:** solid grey with 30% of the theme's planning color (light and dark bases); amber still the only strong color.
 
+- UI/UX overhaul (2026-12-05): this is the layout pass below, done as a full overhaul after the showcase, using the new design reviewer and guidelines Michael is rewriting. Idea: ship it with the Semester view and maybe Readings as **2.0** at the start of Winter semester.
 - Simple layout pass (bigger, its own update). Goal: someone opening the page for the first time can tell in a few seconds what to do today, and nothing on the page needs explaining. Not new features; mostly moving, merging and removing. Process:
   1. Design review of the current page as-is (every screen, light and dark, wide and narrow), listing what's repeated, crowded or unclear.
   2. Agree on a short list of principles (e.g. one place for today's numbers, one card style, consistent spacing and top edges) before changing anything.
@@ -125,6 +139,7 @@ Still to do:
   - Where: a switch on the forecast ("Next 14 days / Semester"), not a new page or sidebar link.
   - Semester end: compare Canvas's term end with the last due date and take the later one, unless it's absurdly later (say 3+ weeks past the other, e.g. a term that ends long after finals for grading), then take the earlier one. Use the latest across all planned classes (block classes like AI 101 end early; classes with no due dates, like CSE Majors, are ignored). If there's no term date, use the last due date.
   - Before building: term dates aren't in `test/fixtures/` (the course objects there have only id, name and code), and sync doesn't ask for them. Capture a real `/api/v1/courses?include[]=term` response (read-only, no new permission) and check how BYU-I's term end compares to the last due dates (Dec 15–17 for fall 2026). Pick the "absurdly later" cutoff from that.
+  - **Checked 2026-12-05** (`test/fixtures/canvas-explore.json`): Fall 2026 term runs 2026-09-12 → 2026-12-20 on every class; last due dates are Dec 15–17. They agree within days, so the rule picks the term end (Dec 20). The 3-week cutoff holds. "CSE Majors" is in a "Non-Academic" term with no dates: skip terms without an end. The term start also gives "Week 13 of 15".
 
 **Grades** (WIP idea)
 
