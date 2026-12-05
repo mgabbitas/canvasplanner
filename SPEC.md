@@ -25,10 +25,12 @@ estimates without me applying it. Keep estimates explainable by `estimate.source
 Sync uses my existing logged-in browser session. No access token (student tokens are
 disabled at my school).
 
-- `GET /api/v1/courses?enrollment_state=active&include[]=total_scores&per_page=50`.
+- `GET /api/v1/courses?enrollment_state=active&include[]=total_scores&include[]=term&per_page=50`.
   Skip courses that come back restricted or without a name. `total_scores` adds your
   student enrollment's `computed_current_score`; `apply_assignment_group_weights` says
-  whether groups are weighted (1.6).
+  whether groups are weighted (1.6). `term` adds the term's `start_at`/`end_at` (1.8,
+  Semester view; checked 2026-12-05 in `test/fixtures/canvas-explore.json`: Fall 2026
+  runs Sep 12 to Dec 20 on every class; a "Non-Academic" shell has no dates).
 - `GET /api/v1/courses/:id/assignments?include[]=submission&per_page=100`. Follow the
   `Link` header (`rel="next"`) for pagination. Strip a leading `while(1);` from the
   body if present.
@@ -259,6 +261,19 @@ independent of the plan. Highlight days over that weekday's capacity (amber, not
 each bar has its item count on top and weekday and date below; a note explains the
 amber only when an amber day is shown).
 
+Semester view (1.8, decided 2026-12-05; `src/planner/semester.js`): a "14 days /
+Semester" switch on the forecast panel. Semester shows each planning week (same week
+start as the planner) from this one to the end of term: minutes of undone work *due*
+that week (not in-class, not optional) against that week's homework time (days still
+ahead only; days off and hours set for a date count), amber when over. Under each week,
+its items by kind, with filter chips that switch on and off on their own: Exams (by
+title, as everywhere), Projects (title says project, essay, paper, presentation or
+portfolio, or 3 h or more; not "report", routine at BYU-I), Other (off by default).
+End of term: the latest term end of your planned classes vs. the last due date (done
+or not); the later one, unless it's more than 3 weeks past the other, then the earlier.
+Either alone as is; neither: four weeks. "Week N of M" counts from the week the term
+starts. Read-only: nothing is moved or planned here.
+
 Over and bonus (decided 2026-11-11): a day is `over` when its load, not counting work you
 moved there yourself, is past its hours and it still has unfinished work you didn't move
 there. For display, finished work counts at the time you logged, else its estimate (the
@@ -336,6 +351,7 @@ below are guesses, not measurements: I'll edit them.
 | Gate pull-next-week on completion | on |
 | Most unfinished pulled work allowed (minutes) | 180 |
 | Forecast strip open (remembered from the strip's toggle) | on |
+| Forecast shows 14 days or Semester (`forecastView`, remembered from its switch) | 14 days |
 | Include non-submittable items (`none`, `on_paper`) | on |
 | Show the planner on new tabs (`newTabPlanner`) | on |
 | Same settings on my other computers (`syncSettings`, this computer only) | on |

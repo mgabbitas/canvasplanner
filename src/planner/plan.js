@@ -105,12 +105,12 @@ export const CLOSED_SHOW_DAYS = 1;
 const courseIncluded = (item, settings) => settings.courses?.[item.courseId]?.include !== false;
 
 /** Not done, not dismissed or hidden, and not filtered out by settings. */
-function isActive(item, settings) {
+export function isActive(item, settings) {
   return !isDone(item) && !item.dismissed && !item.hidden && courseIncluded(item, settings)
     && (settings.includeNonSubmittable || !item.nonSubmittable);
 }
 
-function toEntry(item, settings, today, shares = {}) {
+export function toEntry(item, settings, today, shares = {}) {
   const est = estimate(item, settings);
   // An exam you can't submit in Canvas (on paper, no submission) is taken in class: no
   // homework time, like in-class activities. Minutes you set on it still win.

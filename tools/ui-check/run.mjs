@@ -59,6 +59,8 @@ function buildState() {
       name: course.name, weighted: g.course.apply_assignment_group_weights === true,
       score: g.course.enrollments[0]?.computed_current_score ?? null, groups: normalizeGroups(g.assignment_groups),
     } : { name: course.name };
+    // Fall 2026 term dates (as the real capture has them), for the Semester view.
+    Object.assign(courses[course.id], { termStart: shiftIso('2026-09-12T06:00:00Z'), termEnd: shiftIso('2026-12-20T07:00:00Z') });
     items = mergeCourse(items, c.course.id, c.assignments.map((a) => normalizeAssignment(a, c.course.id)));
   }
   for (const item of Object.values(items)) {
@@ -158,7 +160,7 @@ for (const [label, url] of [['Real data', `${base}?test`], ['First run (empty)',
   const fails = steps.filter((s) => s.startsWith('FAIL'));
   failed += fails.length + errors.length;
   console.log(`${label}: ${steps.length - fails.length}/${steps.length} passed${errors.length ? `, ${errors.length} errors` : ''}`);
-  for (const s of fails) console.log(`  ${s}`);
+  for (const s of process.env.VERBOSE ? steps : fails) console.log(`  ${s}`); // VERBOSE=1: every step
   for (const e of errors) console.log(`  ERROR ${e}`);
 }
 
@@ -176,7 +178,7 @@ if (process.argv.includes('--screenshot')) {
     ['neon-appearance', 'settings/appearance', '1400,1000', '?look=neon'], ['welcome', '', '1400,800', '?empty'],
     ['general', 'settings/general', '1400,1000', ''], ['general-dark', 'settings/general', '1400,1000', '?mode=dark'],
     ['stats-dark', 'stats', '1400,1700', '?mode=dark'], ['welcome-dark', '', '1400,800', '?empty&mode=dark'],
-    ['newtab-off', '', '1400,800', '?newtaboff'], ['newtab-off-dark', '', '1400,800', '?newtaboff&mode=dark']]) {
+    ['semester', '', '1400,1000', '?semester'], ['semester-dark', '', '1400,1000', '?semester&mode=dark&look=ocean'], ['newtab-off', '', '1400,800', '?newtaboff'], ['newtab-off-dark', '', '1400,800', '?newtaboff&mode=dark']]) {
     const file = join(REPO, 'web-ext-artifacts', `ui-${name}.png`);
     await new Promise((r) => firefox(['--screenshot', file, '--window-size', size, `${base}${query ?? ''}#${hash}`]).on('exit', r));
     console.log(`Screenshot: ${file}`);

@@ -97,5 +97,9 @@ export function normalizeCourse(raw) {
   // Your current score (needs include[]=total_scores) and whether groups are weighted.
   const student = (Array.isArray(raw.enrollments) ? raw.enrollments : []).find((e) => e?.type === 'student');
   const score = Number.isFinite(student?.computed_current_score) ? student.computed_current_score : null;
-  return { id: String(raw.id), name: collapseWhitespace(raw.name), weighted: raw.apply_assignment_group_weights === true, score };
+  // The term's dates (needs include[]=term), for the Semester view. A shell class in a
+  // "Non-Academic" term has none.
+  const termStart = isoOrNull(raw.term?.start_at);
+  const termEnd = isoOrNull(raw.term?.end_at);
+  return { id: String(raw.id), name: collapseWhitespace(raw.name), weighted: raw.apply_assignment_group_weights === true, score, termStart, termEnd };
 }

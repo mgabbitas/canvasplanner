@@ -1,0 +1,110 @@
+// Semester view (decided 2026-12-05): every week from this one to the end of term, with
+// how much work is due in it against that week's homework time, and the big things
+// (exams, projects) so you can see how far off they are. Read-only: no plan, no moves.
+import { addDays, daysBetween, maxDate, minDate, planningWeek, toLocalDate, weekday } from './dates.js';
+import { isActive, isClosed, isExam, isOptional, toEntry } from './plan.js';
+
+// A term end this much later than the last due date (or the other way round) is not the
+// real end of your work (e.g. a term that runs on for grading): take the earlier one.
+export const END_GAP_DAYS = 21;
+// With no term dates and nothing due, still show a few weeks.
+const FALLBACK_WEEKS = 4;
+// Projects: by title, or anything bigger than the default rules' 2 h. Not "report": in
+// real classes that's routine work ("Daily Reading, Attendance and Notes Report").
+const PROJECT_WORDS = /\b(project|essay|paper|presentation|portfolio)s?\b/i;
+export const BIG_MINUTES = 180;
+
+const courseIncluded = (courseId, settings) => settings.courses?.[courseId]?.include !== false;
+
+/**
+ * The term's first and last day, from your planned classes: { start, end } (local
+ * dates or null). Classes without term dates (e.g. a "Non-Academic" shell) don't count.
+ */
+export function termDates(courses, settings) {
+  let start = null;
+  let end = null;
+  for (const [id, c] of Object.entries(courses ?? {})) {
+    if (!courseIncluded(id, settings)) continue;
+    if (c?.termStart) start = start ? minDate(start, toLocalDate(c.termStart)) : toLocalDate(c.termStart);
+    if (c?.termEnd) end = end ? maxDate(end, toLocalDate(c.termEnd)) : toLocalDate(c.termEnd);
+  }
+  return { start, end };
+}
+
+/**
+ * The last day to show: the later of the term end and the last due date, unless that
+ * one is more than END_GAP_DAYS past the other (then the earlier). Either alone is used
+ * as is; with neither, a few weeks from today.
+ */
+export function semesterEnd(termEnd, lastDue, today) {
+  if (termEnd && lastDue) {
+    const [early, late] = termEnd <= lastDue ? [termEnd, lastDue] : [lastDue, termEnd];
+    return daysBetween(early, late) > END_GAP_DAYS ? early : late;
+  }
+  return termEnd ?? lastDue ?? addDays(today, FALLBACK_WEEKS * 7 - 1);
+}
+
+export const isProject = (entry) => !isExam(entry.item)
+  && (PROJECT_WORDS.test(entry.item.title) || entry.minutes >= BIG_MINUTES);
+
+/**
+ * @param {object} args
+ * @param {object|object[]} args.items
+ * @param {object} args.settings
+ * @param {object} args.courses     stored courses (termStart/termEnd per class)
+ * @param {object} args.weekState   per-week day overrides (hours you set for a date)
+ * @param {Date|number|string} args.now
+ * @returns {{ today, start, end, weekNo, weekCount, weeks: object[] }}
+ */
+export function semester({ items, settings, courses = {}, weekState = {}, now }) {
+  const today = toLocalDate(now);
+  const nowMs = new Date(now).getTime();
+  const all = Array.isArray(items) ? items : Object.values(items ?? {});
+  const entries = all
+    .filter((i) => i.dueAt && isActive(i, settings) && !isClosed(i, nowMs))
+    .map((i) => toEntry(i, settings, today));
+  // The last due date counts everything in your planned classes, done or not: finishing
+  // early doesn't end the semester.
+  const lastDue = all
+    .filter((i) => i.dueAt && !i.hidden && courseIncluded(i.courseId, settings))
+    .map((i) => toLocalDate(i.dueAt))
+    .reduce((a, b) => (a && a >= b ? a : b), null);
+  const term = termDates(courses, settings);
+  const end = maxDate(semesterEnd(term.end, lastDue, today), today);
+
+  const blocked = new Set(settings.blockedWeekdays ?? []);
+  const dayCapacity = (d) => weekState?.[planningWeek(d, settings).start]?.capacity?.[d]
+    ?? (blocked.has(weekday(d)) ? 0 : settings.capacity?.[weekday(d)] ?? 0);
+
+  const first = planningWeek(today, settings).start;
+  const termWeek1 = term.start ? planningWeek(term.start, settings).start : null;
+  const weekNumber = (start) => (termWeek1 && start >= termWeek1 ? daysBetween(termWeek1, start) / 7 + 1 : null);
+
+  const weeks = [];
+  for (let start = first; start <= end; start = addDays(start, 7)) {
+    const last = addDays(start, 6);
+    // Only days still ahead count in this week's time and work.
+    const from = maxDate(start, today);
+    const due = entries
+      .filter((e) => e.dueDay >= from && e.dueDay <= last)
+      .sort((a, b) => a.dueDay.localeCompare(b.dueDay) || a.item.title.localeCompare(b.item.title));
+    const work = due.filter((e) => !e.inClass && !e.optional);
+    const minutes = work.reduce((s, e) => s + e.minutes, 0);
+    let capacity = 0;
+    for (let d = from; d <= last; d = addDays(d, 1)) capacity += dayCapacity(d);
+    weeks.push({
+      start,
+      end: last,
+      current: start === first,
+      number: weekNumber(start),
+      minutes,
+      capacity,
+      over: minutes > capacity,
+      exams: due.filter((e) => isExam(e.item)),
+      projects: due.filter((e) => isProject(e) && !isOptional(e.item)),
+      due,
+    });
+  }
+  const weekCount = term.end && termWeek1 ? weekNumber(planningWeek(term.end, settings).start) : null;
+  return { today, start: term.start, end, weekNo: weeks[0]?.number ?? null, weekCount, weeks };
+}

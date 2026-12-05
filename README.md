@@ -12,6 +12,9 @@ Wednesday instead of piling up on Saturday.
 
 - **Plans your week.** Each day shows what to work on, grouped by class, with how many
   items and minutes it adds up to. Today's most urgent item is marked **up next**.
+- **Shows the whole semester.** Switch the forecast to **Semester** to see every week until
+  the end of term: how much is due against the time you have, and when your exams and
+  projects are, so you know how far off the final is.
 - **Flags what's urgent.** Anything due today is red; overdue work sits in a Catch up
   list at the top of today.
 - **Fits your schedule.** You choose how many minutes you have each day; work that

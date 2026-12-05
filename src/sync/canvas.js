@@ -79,7 +79,7 @@ export async function getAll(path, deps) {
  */
 export async function fetchCanvas({ fetchImpl, sleep, base, delayMs = 300, onProgress = () => {} }) {
   const deps = { fetchImpl, sleep, base };
-  const rawCourses = await getAll('/api/v1/courses?enrollment_state=active&include[]=total_scores&per_page=50', deps);
+  const rawCourses = await getAll('/api/v1/courses?enrollment_state=active&include[]=total_scores&include[]=term&per_page=50', deps);
   const courses = rawCourses.map(normalizeCourse).filter(Boolean);
   const results = [];
   for (const [i, course] of courses.entries()) {
@@ -126,7 +126,7 @@ export function applySync(state, { courses, results }, nowIso) {
   const courseMap = { ...state.courses };
   for (const c of courses) {
     const groups = results.find((r) => r.courseId === c.id)?.groups;
-    courseMap[c.id] = { name: c.name, weighted: c.weighted, score: c.score, groups: groups ?? state.courses?.[c.id]?.groups ?? {} };
+    courseMap[c.id] = { name: c.name, weighted: c.weighted, score: c.score, termStart: c.termStart ?? null, termEnd: c.termEnd ?? null, groups: groups ?? state.courses?.[c.id]?.groups ?? {} };
   }
   return {
     items,

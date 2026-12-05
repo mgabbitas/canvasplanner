@@ -8,6 +8,7 @@ import {
   app, courseName, sumMinutes, plural, updateItems, changeExtraDays, setDayCapacity, saveState, homework, required, itemCount,
 } from './app.js';
 import { itemRow, pullBlockedText, relativeDay, movePart } from './items.js';
+import { renderSemester } from './semesterview.js';
 
 /** 0, 1 or 2 by date, so a day keeps its color in the tabs and its card (Patriotic bars). */
 export const hueOf = (date) => {
@@ -78,7 +79,16 @@ export function renderPullCard() {
   );
 }
 
+// "14 days / Semester" switch at the top of the panel, remembered in settings.
+function forecastSwitch(view) {
+  const pick = (v) => () => { if (v !== view) saveState({ settings: { ...app.state.settings, forecastView: v } }); };
+  return el('div', { className: 'seg', role: 'group', 'aria-label': 'Show' },
+    el('button', { type: 'button', 'aria-pressed': String(view === 'days'), 'data-key': 'fc-days', onclick: pick('days') }, '14 days'),
+    el('button', { type: 'button', 'aria-pressed': String(view === 'semester'), 'data-key': 'fc-semester', onclick: pick('semester') }, 'Semester'));
+}
+
 export function renderForecast(p) {
+  const view = app.state.settings.forecastView;
   const max = Math.max(1, ...p.forecast.map((f) => f.minutes));
   return el('details', {
     className: 'panel forecast', open: app.state.settings.showForecast, 'data-key': 'forecast',
@@ -88,7 +98,14 @@ export function renderForecast(p) {
       }
     },
   },
-    el('summary', {}, 'Due in the next 14 days'),
+    el('summary', {}, view === 'semester' ? 'Due this semester' : 'Due in the next 14 days'),
+    forecastSwitch(view),
+    ...(view === 'semester' ? renderSemester() : renderDays(p, max)),
+  );
+}
+
+function renderDays(p, max) {
+  return [
     el('ol', { className: 'fc' }, p.forecast.map((f) => {
       const text = `${dayLabel(f.date)}: ${f.count ? `${plural(f.count, 'item')}, ${minutesLabel(f.minutes)} due` : 'nothing due'}${f.over ? ' (more than that day\'s time)' : ''}`;
       return el('li', { className: `${f.over ? 'over' : ''}${f.date === p.today ? ' today' : ''}`, title: text },
@@ -103,7 +120,7 @@ export function renderForecast(p) {
     p.forecast.some((f) => f.over)
       ? el('p', { className: 'fc-note', 'aria-hidden': 'true' }, el('span', { className: 'swatch' }), 'More than that day\'s hours.')
       : null,
-  );
+  ];
 }
 
 /** Exams still ahead in the shown week. Nothing when there are none. */

@@ -83,6 +83,22 @@ async function run() {
   check('sidebar nav', $$('.nav-link').length === 5 && !!document.querySelector('[data-key="open-canvas"]'));
   check('class legend', $$('.legend li').length > 0, `${$$('.legend li').length} classes`);
   check('rail forecast', !!document.querySelector('#rail .forecast'));
+  // Semester view: switch, weeks to the end of term, filter chips, back to 14 days.
+  {
+    document.querySelector('[data-key="fc-semester"]').click(); await wait(250);
+    const weeks = $$('#rail .sem-week');
+    check('semester: switch saved', window.__store.settings.forecastView === 'semester');
+    check('semester: weeks to the end of term', weeks.length >= 8 && weeks[0].classList.contains('current'), `${weeks.length} weeks`);
+    check('semester: week number', /Week \d+ of \d+/.test(document.querySelector('.sem-head')?.textContent ?? ''), document.querySelector('.sem-head')?.textContent);
+    const before = $$('#rail .sem-items li').length;
+    document.querySelector('[data-key="sem-other"]').click(); await wait(200);
+    const after = $$('#rail .sem-items li').length;
+    check('semester: Other shows more', after > before, `${before} -> ${after}`);
+    check('semester: chip pressed', document.querySelector('[data-key="sem-other"]').getAttribute('aria-pressed') === 'true');
+    document.querySelector('[data-key="sem-other"]').click(); await wait(200);
+    document.querySelector('[data-key="fc-days"]').click(); await wait(250);
+    check('semester: back to 14 days', !!document.querySelector('#rail ol.fc') && window.__store.settings.forecastView === 'days');
+  }
   check('class groups', $$('.class-group').length > 0, `${$$('.class-group').length} groups`);
 
   document.querySelector('[data-key="daytab-week"]').click(); await wait(150);

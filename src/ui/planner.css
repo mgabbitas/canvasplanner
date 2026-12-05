@@ -329,6 +329,35 @@ ol.fc li.over .fc-bar > div { background: var(--heavy); opacity: 1; }
 .fc-note .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--heavy); margin: 0 3px 0 2px; }
 .fc-n { min-height: 1.3em; color: var(--text); font-weight: 600; }
 
+/* 14 days / Semester switch, and the Semester view (2026-12-05) */
+.seg { display: inline-flex; margin: 0 0 10px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 3px 12px; font-size: 13px; background: transparent; color: var(--muted); }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); font-weight: 600; }
+.sem-head { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+.sem-next { margin: 0 0 4px; font-size: 13px; }
+.sem-next.muted { color: var(--muted); }
+.sem-filters { display: flex; gap: 6px; margin: 8px 0 10px; }
+.chip.toggle { cursor: pointer; background: transparent; }
+.chip.toggle[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+ol.sem { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sem-row { display: grid; grid-template-columns: 5.2em 1fr auto; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+.sem-week.current .sem-label { color: var(--text); font-weight: 700; }
+.sem-label, .sem-hours { white-space: nowrap; }
+.sem-hours { text-align: right; font-variant-numeric: tabular-nums; min-width: 4.4em; }
+.sem-bar { height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.sem-bar > div { height: 100%; background: color-mix(in srgb, var(--plan, var(--accent)) 30%, #a7b0bd); }
+:root[data-mode="dark"] .sem-bar > div { background: color-mix(in srgb, var(--plan, var(--accent)) 30%, #4f5866); }
+.sem-week.over .sem-bar > div { background: var(--heavy); }
+.sem-items { list-style: none; margin: 4px 0 2px; padding: 0 0 0 4px; display: grid; gap: 2px; font-size: 13px; }
+.sem-items li { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; min-width: 0; }
+.sem-items li > :nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.sem-items li.exam > :nth-child(2) { font-weight: 600; }
+.sem-items a { text-decoration: none; }
+.sem-items a:hover, .sem-items a:focus-visible { text-decoration: underline; }
+.sem-items .dot { width: 8px; height: 8px; }
+.sem-day { font-size: 12px; color: var(--muted); }
+
 /* ---------- 7. Settings ---------- */
 nav.subtabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px; }
 nav.subtabs .tab { padding: 6px 13px; border-radius: 8px; color: var(--muted); text-decoration: none; }

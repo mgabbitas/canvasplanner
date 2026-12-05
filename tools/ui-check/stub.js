@@ -32,6 +32,8 @@
   // ?newtaboff: "Show the planner on new tabs" switched off (the nearly blank page).
   if (q.has('newtaboff') && store.settings) store.settings.newTabPlanner = false;
   if (q.has('holiday') && store.settings) store.settings.holidayLooks = true;
+  // ?semester: the forecast panel on Semester.
+  if (q.has('semester') && store.settings) store.settings.forecastView = 'semester';
   // ?newuser: a fresh install that just synced (gets the tour, not What's new).
   if (q.has('newuser')) store.onboarding = { seenVersion: '1.3.0', toured: false };
   // ?roomy: 8 hours every day, so today isn't over capacity.
