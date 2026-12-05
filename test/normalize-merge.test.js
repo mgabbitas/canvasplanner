@@ -32,6 +32,15 @@ test('done states: submitted, pending_review, excused; not unsubmitted', () => {
   assert.equal(done(undefined), false);
 });
 
+test('scores: posted scores kept; a quiz still being graded by hand has none yet', () => {
+  const n = (submission) => normalizeAssignment(raw({ submission }), 9);
+  const graded = n({ workflow_state: 'graded', score: 9.5, graded_at: '2026-12-02T00:24:12Z' });
+  assert.deepEqual([graded.score, graded.gradedAt, graded.excused], [9.5, '2026-12-02T00:24:12Z', false]);
+  assert.equal(n({ workflow_state: 'pending_review', score: 66 }).score, null);
+  assert.equal(n({ workflow_state: 'graded', score: null }).score, null); // not posted
+  assert.equal(n({ workflow_state: 'unsubmitted', excused: true }).excused, true);
+});
+
 test('type resolution: first match in agreed order', () => {
   assert.equal(resolveType(['online_text_entry', 'online_upload']), 'upload');
   assert.equal(resolveType(['external_tool', 'online_quiz']), 'quiz');

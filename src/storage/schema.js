@@ -140,6 +140,9 @@ function validateItem(id, raw) {
     url: !TASK_ID.test(id) && isCanvasUrl(url) ? url : null, // your tasks have no Canvas page
     groupId: typeof raw.groupId === 'string' && ID.test(raw.groupId) ? raw.groupId : null,
     countsToGrade: raw.countsToGrade !== false,
+    score: Number.isFinite(raw.score) ? Math.min(100000, Math.max(-100000, raw.score)) : null,
+    gradedAt: isoOrNull(raw.gradedAt),
+    excused: raw.excused === true,
     task: TASK_ID.test(id) ? validateTaskFields(raw.task, raw.dueAt) : null,
     prevDueAt: isoOrNull(raw.prevDueAt),
     hidden: raw.hidden === true,

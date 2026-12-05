@@ -79,6 +79,12 @@ export function normalizeAssignment(raw, courseId) {
     // For "% of grade": which assignment group it's in, and whether it counts at all.
     groupId: raw.assignment_group_id == null ? null : String(raw.assignment_group_id),
     countsToGrade: raw.omit_from_final_grade !== true,
+    // Your score once it's posted (Canvas hides it until then), for grade stats. A quiz
+    // still being graded by hand ("pending_review") has a partial score that Canvas
+    // leaves out of your grade until it's done (checked against real scores 2026-12-05).
+    score: Number.isFinite(sub.score) && status !== 'pending_review' ? sub.score : null,
+    gradedAt: isoOrNull(sub.graded_at),
+    excused: sub.excused === true,
   };
 }
 
