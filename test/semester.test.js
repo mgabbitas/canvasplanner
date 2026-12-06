@@ -1,7 +1,7 @@
 process.env.TZ = 'America/Denver';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { semester, semesterEnd, termDates, isProject } from '../src/planner/semester.js';
+import { semester, semesterEnd, termDates, isProject, semesterGrid, GRID_MAX_WEEKS } from '../src/planner/semester.js';
 import { DEFAULT_SETTINGS as S, USER_FIELD_DEFAULTS } from '../src/storage/defaults.js';
 
 const iso = (local) => {
@@ -132,4 +132,42 @@ test('isProject: by title or size, never an exam', () => {
   assert.equal(isProject(e('Midterm exam', 180)), false);
   assert.equal(isProject(e('Papers please', 20)), true); // plural counts
   assert.equal(isProject(e('Wallpaper', 20)), false);
+});
+
+const grid = (items, over = {}) => semesterGrid({
+  items, settings: { ...S, ...over.settings }, courses: over.courses ?? { 1: { name: 'Physics', ...FALL } },
+  weekState: {}, now: iso(over.now ?? SAT),
+});
+
+test('semesterGrid: the whole term, week columns, past work and exams kept', () => {
+  const g = grid([
+    mk({ title: 'Midterm Exam', due: '2026-10-21', canvasDone: true, canvasStatus: 'graded' }),
+    mk({ title: 'Final Exam', due: '2026-12-16' }),
+    mk({ title: 'Lab 1', due: '2026-12-16', minutesOverride: 45 }),
+    mk({ title: 'Lab 2', due: '2026-12-16', minutesOverride: 30, hidden: true }),
+  ]);
+  const days = g.weeks.flatMap((w) => w.days);
+  assert.ok(g.weeks.every((w) => w.days.length === 7));
+  assert.equal(days[0].date <= '2026-09-12', true);
+  assert.ok(days.find((d) => d.date === '2026-09-11')?.out ?? true);
+  assert.equal(days.find((d) => d.date === '2026-09-12').out, false);
+  assert.equal(days.find((d) => d.date === '2026-12-21')?.out ?? true, true);
+  const mid = days.find((d) => d.date === '2026-10-21');
+  assert.equal(mid.past, true);
+  assert.deepEqual(mid.exams.map((e) => e.item.title), ['Midterm Exam']);
+  const fin = days.find((d) => d.date === '2026-12-16');
+  assert.deepEqual(fin.exams.map((e) => e.item.title), ['Final Exam']);
+  assert.equal(fin.minutes, 30 + 45); // the hidden lab doesn't count
+  assert.equal(days.filter((d) => d.today).length, 1);
+  assert.equal(days.find((d) => d.today).date, '2026-12-05');
+});
+
+test('semesterGrid: no term dates starts at this week; a huge span is capped', () => {
+  const g = grid([mk({ due: '2026-12-20' })], { courses: { 1: { name: 'X' } } });
+  assert.equal(g.weeks[0].days.some((d) => d.today), true);
+  const long = grid([mk({ due: '2027-06-01' })], {
+    courses: { 1: { name: 'X', termStart: '2026-01-05T07:00:00Z', termEnd: '2027-06-01T06:00:00Z' } },
+  });
+  assert.equal(long.weeks.length, GRID_MAX_WEEKS);
+  assert.ok(long.weeks.flatMap((w) => w.days).some((d) => d.today));
 });

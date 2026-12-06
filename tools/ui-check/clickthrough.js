@@ -109,6 +109,20 @@ async function run() {
     check('semester: Other shows more', after > before, `${before} -> ${after}`);
     check('semester: chip pressed', document.querySelector('[data-key="sem-other"]').getAttribute('aria-pressed') === 'true');
     document.querySelector('[data-key="sem-other"]').click(); await wait(200);
+    // The heat map: whole weeks, today outlined once, exams in class colors, Workload shades.
+    const cells = $$('#rail .sgrid .sg-c');
+    check('grid: whole weeks', cells.length > 0 && cells.length % 7 === 0, `${cells.length} cells`);
+    check('grid: today outlined once', $$('#rail .sgrid .sg-c.today').length === 1);
+    check('grid: exam days filled', $$('#rail .sgrid .sg-c.exam').length > 0, `${$$('#rail .sgrid .sg-c.exam').length} exam days`);
+    check('grid: class legend', $$('#rail .sg-key').length > 0);
+    const examCell = document.querySelector('#rail .sgrid .sg-c.exam');
+    examCell.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); await wait(50);
+    const tip = document.querySelector('#rail .sgrid-tip');
+    check('grid: hover shows what is due', tip && !tip.hidden && tip.children.length >= 2, tip?.textContent);
+    document.querySelector('[data-key="sgrid-load"]').click(); await wait(200);
+    check('grid: workload shades', $$('#rail .sgrid .sg-c[class*="lv"]:not(.lv0)').length > 0 && !document.querySelector('#rail .sgrid .sg-c.exam'));
+    check('grid: workload pressed', document.querySelector('[data-key="sgrid-load"]').getAttribute('aria-pressed') === 'true');
+    document.querySelector('[data-key="sgrid-exams"]').click(); await wait(200);
     document.querySelector('[data-key="fc-days"]').click(); await wait(250);
     check('semester: back to 14 days', !!document.querySelector('#rail ol.fc') && window.__store.settings.forecastView === 'days');
   }

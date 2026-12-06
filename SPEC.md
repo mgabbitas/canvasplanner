@@ -297,6 +297,13 @@ End of term: the latest term end of your planned classes vs. the last due date (
 or not); the later one, unless it's more than 3 weeks past the other, then the earlier.
 Either alone as is; neither: four weeks. "Week N of M" counts from the week the term
 starts. Read-only: nothing is moved or planned here.
+Above the weeks, a calendar grid of the whole term (decided 2026-12-05), one column per
+week from the week the term starts (or this week, with no term dates; at most 26
+weeks), one row per weekday. A switch colors the days by **Exams** (an exam day filled
+in its class's color, split diagonally when two classes have one; legend of those
+classes below) or **Workload** (minutes due that day, done or not: none, under 1 h,
+1-2 h, 2-4 h, 4 h+, in the accent color). Today is outlined, past days faded. Hover
+shows the date and what's due; the week list is the text version. Not clickable.
 
 Over and bonus (decided 2026-11-11): a day is `over` when its load, not counting work you
 moved there yourself, is past its hours and it still has unfinished work you didn't move

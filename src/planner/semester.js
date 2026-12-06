@@ -108,3 +108,54 @@ export function semester({ items, settings, courses = {}, weekState = {}, now })
   const weekCount = term.end && termWeek1 ? weekNumber(planningWeek(term.end, settings).start) : null;
   return { today, start: term.start, end, weekNo: weeks[0]?.number ?? null, weekCount, weeks };
 }
+
+// The grid (decided 2026-12-05): never more than half a year of columns.
+export const GRID_MAX_WEEKS = 26;
+
+/**
+ * The whole term as a calendar grid, one column per planning week, for the Semester
+ * view's heat map: per day, the exams due and the minutes of work due (done or not, so
+ * past weeks show what they held). Days before the term or after its end are `out`.
+ * @returns {{ today, weeks: { start, days: { date, past, today, out, minutes, exams, due }[] }[] }}
+ */
+export function semesterGrid({ items, settings, courses = {}, weekState = {}, now }) {
+  const s = semester({ items, settings, courses, weekState, now });
+  const { today, end } = s;
+  const all = Array.isArray(items) ? items : Object.values(items ?? {});
+  const byDay = new Map();
+  for (const i of all) {
+    if (!i.dueAt || i.dismissed || i.hidden || !courseIncluded(i.courseId, settings)) continue;
+    if (!settings.includeNonSubmittable && i.nonSubmittable && !isExam(i)) continue;
+    const e = toEntry(i, settings, today);
+    if (!byDay.has(e.dueDay)) byDay.set(e.dueDay, []);
+    byDay.get(e.dueDay).push(e);
+  }
+  const first = s.start && s.start <= today ? s.start : today;
+  let start = planningWeek(first, settings).start;
+  let lastWeek = planningWeek(end, settings).start;
+  // Too long a term: start a few weeks before this one and stop at the cap.
+  if (daysBetween(start, lastWeek) / 7 + 1 > GRID_MAX_WEEKS) {
+    start = maxDate(start, addDays(planningWeek(today, settings).start, -28));
+    lastWeek = minDate(lastWeek, addDays(start, (GRID_MAX_WEEKS - 1) * 7));
+  }
+  const weeks = [];
+  for (let w = start; w <= lastWeek; w = addDays(w, 7)) {
+    const days = [];
+    for (let k = 0; k < 7; k++) {
+      const date = addDays(w, k);
+      const due = (byDay.get(date) ?? [])
+        .sort((a, b) => a.item.title.localeCompare(b.item.title));
+      days.push({
+        date,
+        past: date < today,
+        today: date === today,
+        out: date < first || date > end,
+        minutes: due.filter((e) => !e.inClass && !e.optional).reduce((n, e) => n + e.minutes, 0),
+        exams: due.filter((e) => isExam(e.item)),
+        due,
+      });
+    }
+    weeks.push({ start: w, days });
+  }
+  return { today, weeks };
+}

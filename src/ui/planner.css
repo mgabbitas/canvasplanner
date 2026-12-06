@@ -337,6 +337,29 @@ ol.fc li.over .fc-bar > div { background: var(--heavy); opacity: 1; }
 .sem-head { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
 .sem-next { margin: 0 0 4px; font-size: 13px; }
 .sem-next.muted { color: var(--muted); }
+.sgrid-wrap { position: relative; margin: 10px 0 4px; }
+.sgrid-wrap .seg { margin: 0 0 8px; }
+.sgrid-scroll { overflow-x: auto; padding: 2px; }
+.sgrid { --cell: 14px; display: grid; grid-template-rows: auto repeat(7, var(--cell)); grid-auto-flow: column; grid-auto-columns: var(--cell); gap: 3px; width: max-content; font-size: 10px; color: var(--muted); }
+.sgrid .sg-wd { width: 2.6em; line-height: var(--cell); }
+.sgrid .sg-m { white-space: nowrap; overflow: visible; line-height: 1.4; height: 1.4em; }
+.sg-c { display: block; width: var(--cell); height: var(--cell); border-radius: 3px; background: var(--surface-2); }
+.sgrid .sg-c.out { visibility: hidden; }
+.sgrid .sg-c.past { opacity: 0.45; }
+.sgrid .sg-c.today { outline: 2px solid var(--text); outline-offset: 1px; opacity: 1; }
+.sg-c.lv1 { background: color-mix(in srgb, var(--accent) 25%, var(--surface-2)); }
+.sg-c.lv2 { background: color-mix(in srgb, var(--accent) 50%, var(--surface-2)); }
+.sg-c.lv3 { background: color-mix(in srgb, var(--accent) 75%, var(--surface-2)); }
+.sg-c.lv4 { background: var(--accent); }
+.sg-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.sg-legend.muted { display: block; }
+.sg-key { display: inline-flex; align-items: center; gap: 5px; color: var(--text); }
+.sg-key .dot { width: 8px; height: 8px; }
+.sg-scale { gap: 3px; }
+.sg-scale .sg-c { width: 11px; height: 11px; }
+.sgrid-tip { position: absolute; transform: translate(-50%, -100%); z-index: 5; max-width: 260px; padding: 6px 8px; border-radius: 6px; background: var(--text); color: var(--bg); font-size: 12px; line-height: 1.35; pointer-events: none; box-shadow: 0 2px 8px rgb(0 0 0 / 0.2); }
+.sgrid-tip > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sgrid-tip .tip-head { font-weight: 600; }
 .sem-filters { display: flex; gap: 6px; margin: 8px 0 10px; }
 .chip.toggle { cursor: pointer; background: transparent; }
 .chip.toggle[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }

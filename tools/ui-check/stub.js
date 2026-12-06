@@ -35,6 +35,14 @@
   if (q.has('holiday') && store.settings) store.settings.holidayLooks = true;
   // ?semester: the forecast panel on Semester.
   if (q.has('semester') && store.settings) store.settings.forecastView = 'semester';
+  // ?load: the Semester heat map on Workload (clicks the switch once it appears).
+  if (q.has('load')) {
+    const mo = new MutationObserver(() => {
+      const b = document.querySelector('[data-key="sgrid-load"]');
+      if (b) { mo.disconnect(); b.click(); }
+    });
+    mo.observe(document, { childList: true, subtree: true });
+  }
   // ?grades: Show grades on.
   if (q.has('grades') && store.settings) store.settings.showGrades = true;
   // ?newuser: a fresh install that just synced (gets the tour, not What's new).
