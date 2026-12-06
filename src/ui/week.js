@@ -98,7 +98,7 @@ export function renderForecast(p) {
       }
     },
   },
-    el('summary', {}, view === 'semester' ? 'Due this semester' : 'Due in the next 14 days'),
+    el('summary', {}, 'Coming up'),
     forecastSwitch(view),
     ...(view === 'semester' ? renderSemester() : renderDays(p, max)),
   );

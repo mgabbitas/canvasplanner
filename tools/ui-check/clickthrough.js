@@ -20,7 +20,7 @@ async function runEmpty() {
     check('example: sidebar says so', /Example semester/.test(document.querySelector('.side-sync')?.textContent ?? '') && !document.querySelector('[data-key="sync"]'));
     check('example: no school saved', window.__store.demo === true && !window.__store.canvas?.host);
     await go('#stats');
-    check('example: how early you finish', /early, typically/.test(document.querySelector('.early-cards')?.textContent ?? ''), document.querySelector('.early-cards')?.textContent);
+    check('example: how early you finish', /days? (early|late)/.test(document.querySelector('.early-cards')?.textContent ?? ''), document.querySelector('.early-cards')?.textContent);
     await go('#');
     document.querySelector('[data-key="demo-leave"]').click();
     await waitFor('.welcome');
@@ -64,6 +64,8 @@ async function runTour() {
 }
 
 async function run() {
+  // Screenshot pages load this file too: only click around on check runs.
+  if (!new URLSearchParams(location.search).has('test')) return;
   if (new URLSearchParams(location.search).has('empty')) return runEmpty();
   if (new URLSearchParams(location.search).has('newuser')) return runTour();
   await waitFor('.day-tab');

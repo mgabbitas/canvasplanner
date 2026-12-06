@@ -100,6 +100,8 @@ input[type=number], input[type=text], input[type=search], select {
 #days:focus { outline: none; }
 .welcome h2 { font-size: 18px; margin-bottom: 8px; }
 .welcome .row { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
+.welcome .try-demo { margin: 12px 0; }
+.welcome .try-demo .link { font-size: inherit; }
 .school-form .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 0; }
 .school-form input[type=text] { flex: 1 1 240px; max-width: 360px; }
 .school-form .warn-text:empty { display: none; }
@@ -337,10 +339,10 @@ ol.fc li.over .fc-bar > div { background: var(--heavy); opacity: 1; }
 .sem-head { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
 .sem-next { margin: 0 0 4px; font-size: 13px; }
 .sem-next.muted { color: var(--muted); }
-.sgrid-wrap { position: relative; margin: 10px 0 4px; }
+.sgrid-wrap { position: relative; margin: 10px 0 4px; container-type: inline-size; }
 .sgrid-wrap .seg { margin: 0 0 8px; }
-.sgrid-scroll { overflow-x: auto; padding: 2px; }
-.sgrid { --cell: 14px; display: grid; grid-template-columns: 2.8em; grid-template-rows: auto repeat(7, var(--cell)); grid-auto-flow: column; grid-auto-columns: var(--cell); gap: 3px; width: max-content; font-size: 10px; color: var(--muted); }
+.sgrid-scroll { overflow-x: auto; padding: 2px 16px 2px 2px; }
+.sgrid { --cell: clamp(10px, (100cqi - 2.8em - 18px) / var(--weeks, 15) - 3px, 26px); display: grid; grid-template-columns: 2.8em; grid-template-rows: auto repeat(7, var(--cell)); grid-auto-flow: column; grid-auto-columns: var(--cell); gap: 3px; width: max-content; font-size: 11px; color: var(--muted); }
 .sgrid .sg-wd { line-height: var(--cell); }
 .sgrid .sg-m { white-space: nowrap; overflow: visible; line-height: 1.4; height: 1.4em; }
 .sg-c { display: block; width: var(--cell); height: var(--cell); border-radius: 3px; background: var(--surface-2); }
@@ -377,6 +379,7 @@ ol.sem { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .sem-items li > :nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
 .sem-items li.exam > :nth-child(2) { font-weight: 600; }
 .sem-items a { text-decoration: none; }
+.sem-code { color: var(--muted); font-weight: 400; }
 .sem-items a:hover, .sem-items a:focus-visible { text-decoration: underline; }
 .sem-items .dot { width: 8px; height: 8px; }
 .sem-day { font-size: 12px; color: var(--muted); }
@@ -492,7 +495,7 @@ button.warn { color: var(--warn-text); border-color: var(--warn-text); backgroun
 .stat-card span { color: var(--muted); font-size: 12px; }
 .stat-card small { color: var(--muted); font-size: 12px; margin-top: 4px; }
 .streak-cards { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-.early-cards { margin-top: 10px; }
+.early-cards { margin-bottom: 10px; }
 .streak-cards .stat-card { background: var(--accent-soft); border-color: transparent; }
 .streak-cards .stat-card strong { font-size: 28px; color: var(--text); }
 .stat-card .streak-label { font-size: 11px; color: var(--muted); }

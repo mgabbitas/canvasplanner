@@ -43,6 +43,12 @@
     });
     mo.observe(document, { childList: true, subtree: true });
   }
+  // ?hide=<selector>: leave those elements out (a store shot that has to fit 800 px).
+  if (q.get('hide')) {
+    const style = document.createElement('style');
+    style.textContent = `${q.get('hide')} { display: none !important; }`;
+    document.documentElement.append(style);
+  }
   // ?grades: Show grades on.
   if (q.has('grades') && store.settings) store.settings.showGrades = true;
   // ?newuser: a fresh install that just synced (gets the tour, not What's new).

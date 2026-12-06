@@ -16,12 +16,19 @@ const svg = (tag, attrs) => {
 const fmt = (p) => `${Math.round(p * 10) / 10}%`;
 const short = { month: 'short', day: 'numeric' };
 
+/** One scale for every card, so a small dip looks small next to a big climb. */
+function scale(stats) {
+  const values = stats.filter((s) => s.matches && s.history.length >= 2).flatMap((s) => s.history.map((x) => x.percent));
+  if (!values.length) return null;
+  return {
+    lo: Math.max(0, Math.floor((Math.min(...values) - 2) / 5) * 5),
+    hi: Math.max(100, Math.ceil(Math.max(...values) / 5) * 5),
+  };
+}
+
 /** Line chart of the grade after each day a grade came back. */
-function chart(s, color) {
+function chart(s, color, { lo, hi }) {
   const h = s.history;
-  const values = h.map((x) => x.percent);
-  const lo = Math.max(0, Math.floor((Math.min(...values) - 2) / 5) * 5);
-  const hi = Math.max(100, Math.ceil(Math.max(...values) / 5) * 5);
   const first = h[0].date;
   const span = Math.max(1, daysBetween(first, h.at(-1).date));
   const x = (d) => (daysBetween(first, d) / span) * 100;
@@ -50,7 +57,7 @@ function chart(s, color) {
   );
 }
 
-/** "To finish at [90%] or better: 84% average on the 12 assignments left." */
+/** "To finish at [90%] or better, you need 84% on average on the 12 assignments left." */
 function needRow(s) {
   const targets = (app.gradeTargets ??= {});
   const target = targets[s.courseId] ?? defaultTarget(s.canvas);
@@ -61,22 +68,22 @@ function needRow(s) {
     onchange: (e) => { targets[s.courseId] = Number(e.target.value); app.render(); },
   }, TARGETS.map((t) => el('option', { value: String(t), selected: t === target }, `${t}%`)));
   let result;
-  if (need == null) result = 'Nothing left to grade in Canvas.';
-  else if (need <= 0) result = `You'll stay there even with zeros on what's left (${plural(left, 'assignment')}).`;
-  else if (need > 100) result = `Out of reach on what's left (${plural(left, 'assignment')}), unless there's extra credit.`;
-  else result = el('span', {}, 'You need ', el('strong', {}, `${Math.ceil(need)}%`), ` on average on the ${plural(left, 'assignment')} left.`);
+  if (need == null) result = 'nothing is left to grade in Canvas.';
+  else if (need <= 0) result = `you'll stay there even with zeros on what's left (${plural(left, 'assignment')}).`;
+  else if (need > 100) result = `it's out of reach on what's left (${plural(left, 'assignment')}), unless there's extra credit.`;
+  else result = el('span', {}, 'you need ', el('strong', {}, `${Math.ceil(need)}%`), ` on average on the ${plural(left, 'assignment')} left.`);
   return el('div', { className: 'gneed' },
-    el('label', {}, 'To finish at ', picker, ' or better:'), ' ', result);
+    el('label', {}, 'To finish at ', picker, ' or better, '), ' ', result);
 }
 
-function classCard(s) {
+function classCard(s, range) {
   const color = courseColor(s.courseId, app.state.settings, app.state.courses);
   return el('div', { className: 'gcard', style: `--course:${color}`, 'data-key': `grade-${s.courseId}` },
     el('div', { className: 'ghead' },
       el('span', { className: 'name-cell', title: courseName(s.courseId) }, el('span', { className: 'dot', 'aria-hidden': 'true' }), el('span', { className: 'gname' }, courseName(s.courseId))),
       el('strong', { className: 'gscore' }, fmt(s.canvas))),
     s.matches
-      ? [s.history.length >= 2 ? chart(s, color) : null, needRow(s)]
+      ? [s.history.length >= 2 ? chart(s, color, range) : null, needRow(s)]
       : el('p', { className: 'hint' }, "This class uses grading rules the planner can't see (like dropping the lowest score), so there's no chart or target for it."),
   );
 }
@@ -95,7 +102,8 @@ export function renderGrades() {
           onclick: () => saveState({ settings: { ...settings, showGrades: true } }),
         }, 'Show grades')));
   }
+  const range = scale(stats);
   return el('section', { className: 'panel stats grades', 'data-key': 'grades' }, head,
-    el('p', { className: 'hint' }, "Your grade after each day a grade came back, and what you need on the rest. Scores are Canvas's."),
-    el('div', { className: 'gcards' }, stats.map(classCard)));
+    el('p', { className: 'hint' }, 'Your grade after each graded day, and what you need on the rest.'),
+    el('div', { className: 'gcards' }, stats.map((s) => classCard(s, range))));
 }

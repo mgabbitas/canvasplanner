@@ -77,9 +77,10 @@ semester" on the welcome card (before a school is chosen) loads five made-up cla
 built as Canvas data and put through the real sync code: 14-week term, this is week 6,
 past work done by Tuesday of its week and graded, this week's left work fits the hours
 until the target day, exams and projects ahead. Stored with `demo: true` and no school.
-A banner and the sidebar say "Example semester" with **Use my Canvas**, which clears it
-(classes, items, history) and keeps settings and onboarding; choosing a school or
-visiting Canvas does the same first. The store screenshots use the same data.
+The sidebar says "Example semester"; the This week banner has **Use my Canvas** (a
+plain button, so a stray click in a demo is less likely), which clears it (classes,
+items, history) and keeps settings and onboarding; choosing a school, visiting Canvas,
+or a school arriving from another computer through settings sync does the same first. The store screenshots use the same data.
 
 Confirmed from real data (see `test/fixtures/`):
 - Fields: `id`, `name`, `due_at` (UTC ISO), `unlock_at`, `lock_at`, `points_possible`,
@@ -297,7 +298,7 @@ Semester" switch on the forecast panel. Semester shows each planning week (same 
 start as the planner) from this one to the end of term: minutes of undone work *due*
 that week (not in-class, not optional) against that week's homework time (days still
 ahead only; days off and hours set for a date count), amber when over. Under each week,
-its items by kind, with filter chips that switch on and off on their own: Exams (by
+its items by kind (class code first, e.g. "HIST 201 · Midterm exam", so classes never differ by color alone), with filter chips that switch on and off on their own: Exams (by
 title, as everywhere), Projects (title says project, essay, paper, presentation or
 portfolio, or 3 h or more; not "report", routine at BYU-I), Other (off by default).
 End of term: the latest term end of your planned classes vs. the last due date (done

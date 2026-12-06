@@ -13,6 +13,12 @@ const KINDS = [
   ['projects', 'Projects'],
   ['other', 'Other'],
 ];
+// The class's code ("HIST 201" from "HIST 201: United States History"), or its name.
+const classCode = (id) => {
+  const name = courseName(id);
+  const i = name.indexOf(':');
+  return i > 0 && i <= 14 ? name.slice(0, i) : name;
+};
 const shown = () => (app.semesterKinds ??= { exams: true, projects: true, other: false });
 
 function itemsFor(week, kinds) {
@@ -43,9 +49,11 @@ function weekRow(w, kinds, max) {
         const day = dayLabel(e.dueDay, { weekday: 'short' });
         return el('li', { className: exam ? 'exam' : '', style: `--course:${courseColor(item.courseId, app.state.settings, app.state.courses)}`, title: `${courseName(item.courseId)}: due ${dayLabel(e.dueDay)}` },
           el('span', { className: 'dot', 'aria-hidden': 'true' }),
-          item.url
-            ? el('a', { href: item.url, target: '_blank', rel: 'noopener noreferrer', onclick: () => noteOpened(item.id) }, item.title)
-            : el('span', {}, item.title),
+          el('span', {},
+            el('span', { className: 'sem-code' }, `${classCode(item.courseId)} · `),
+            item.url
+              ? el('a', { href: item.url, target: '_blank', rel: 'noopener noreferrer', onclick: () => noteOpened(item.id) }, item.title)
+              : item.title),
           el('span', { className: 'sem-day' }, day));
       }))
       : null,
@@ -130,7 +138,7 @@ function renderGrid() {
     ? `${plural(examDays.length, 'exam day')} this semester, ${ahead.length} still ahead.`
     : busiest ? `Work due each day of the semester. Busiest: ${short(busiest.date)}, ${minutesLabel(busiest.minutes)}.` : 'Nothing due this semester.';
   const grid = el('div', {
-    className: 'sgrid', role: 'img', 'aria-label': label,
+    className: 'sgrid', role: 'img', 'aria-label': label, style: `--weeks:${g.weeks.length}`,
     onmouseover: (e) => show(e.target.closest('.sg-c')),
     onmouseleave: () => show(null),
   }, cells);
@@ -167,7 +175,6 @@ export function renderSemester() {
   const exams = s.weeks.flatMap((w) => w.exams);
   const nextExam = exams[0];
   const weeksTo = nextExam ? s.weeks.findIndex((w) => w.exams.includes(nextExam)) : -1;
-  const heaviest = s.weeks.filter((w) => w.minutes > 0).reduce((a, w) => (!a || w.minutes > a.minutes ? w : a), null);
   return [
     el('p', { className: 'sem-head' },
       s.weekNo && s.weekCount && s.weekNo <= s.weekCount ? `Week ${s.weekNo} of ${s.weekCount} · ` : '',
@@ -175,10 +182,7 @@ export function renderSemester() {
     nextExam
       ? el('p', { className: 'sem-next' },
         weeksTo === 0 ? 'Next exam this week: ' : `Next exam in ${plural(weeksTo, 'week')}: `,
-        el('strong', {}, nextExam.item.title))
-      : null,
-    heaviest && s.weeks.length > 1
-      ? el('p', { className: 'sem-next muted' }, `Busiest: ${heaviest.current ? 'this week' : `week of ${dayLabel(heaviest.start, { month: 'short', day: 'numeric' })}`}, ${minutesLabel(heaviest.minutes)} due.`)
+        el('strong', {}, `${classCode(nextExam.item.courseId)} ${nextExam.item.title}`))
       : null,
     renderGrid(),
     el('div', { className: 'sem-filters', role: 'group', 'aria-label': 'Show' },

@@ -67,7 +67,7 @@ const q = '?';
 const SHOTS = [
   ['1-this-week', `/src/ui/shot.html${q}&mode=light#`],
   ['2-next-week', `/src/ui/shot.html${q}&mode=light#next`],
-  ['3-stats', `/src/ui/shot.html${q}&mode=light&grades#stats`],
+  ['3-stats', `/src/ui/shot.html${q}&mode=light&grades&hide=${encodeURIComponent('.stat-cards:not(.early-cards):not(.streak-cards), .stat-help')}#stats`],
   ['4-settings-week', `/src/ui/shot.html${q}&mode=light#settings/week`],
   ['5-dark-ocean', `/src/ui/shot.html${q}&look=ocean&mode=dark&semester#`],
 ];
