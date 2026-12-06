@@ -4,15 +4,17 @@ import { save, endDemo, loadState } from '../storage/store.js';
 import { el } from './dom.js';
 import { app } from './app.js';
 
+// Order (decided 2026-12-06): the idea first (Finish by), then a day's work down the main
+// column, then looking ahead from the top right down, then the sidebar top to bottom.
 const STEPS = [
+  ['.subtitle-row .target', 'Finish by', 'The day you aim to have the week\'s work done, so nothing waits for its due date. − and + give you a day less or more.'],
   ['.day-tabs', 'Your week', 'One tab per day with its items and time. In the bar, the tint is planned and the solid part is done.'],
   ['.item.up-next', 'Up next', 'The most urgent thing today. Work through today\'s list from the top.'],
   ['.day .item input[type=checkbox]', 'Check it off', 'When you finish something, check it. You can log how long it took; Stats learns your pace from that.'],
   ['.day .item-menu summary', 'The ⋮ menu', 'Move an item to another day, pin it to its due day, split it across days, or dismiss it.'],
-  ['.subtitle-row .target', 'Finish by', 'The day you aim to have the week\'s work done. − and + give you a day less or more.'],
-  ['[data-key="nav-next"]', 'Next week', 'Next week\'s plan, ahead of time. Once this week\'s work is done, the Get ahead bar there pulls some of it into this week.'],
-  ['.panel.forecast', 'Coming up', 'What\'s due each day for the next two weeks; orange days have more than your hours. Switch to Semester to see the whole term and every exam.'],
   ['[data-key="add-task"]', 'Your own tasks', 'Add things Canvas doesn\'t track, like studying for a midterm, to any class.'],
+  ['.panel.forecast', 'Coming up', 'What\'s due each day for the next two weeks; orange days have more than your hours. Switch to Semester to see the whole term and every exam.'],
+  ['[data-key="nav-next"]', 'Next week', 'Next week\'s plan, ahead of time. Once this week\'s work is done, the Get ahead bar there pulls some of it into this week.'],
   ['.side-sync', 'Sync', 'Pulls your assignments from Canvas. It also happens on its own when you visit Canvas.'],
   ['[data-key="nav-settings"]', 'Settings', 'Your hours each day, how long things take, and themes. You can replay this tour from Settings → General.'],
 ];
