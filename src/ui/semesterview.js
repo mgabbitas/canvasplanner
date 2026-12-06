@@ -5,6 +5,8 @@
 import { el, dayLabel, minutesLabel } from './dom.js';
 import { courseColor } from './theme.js';
 import { semester, semesterGrid } from '../planner/semester.js';
+import { planNextWeek } from '../planner/plan.js';
+import { addDays } from '../planner/dates.js';
 import { app, courseName, plural } from './app.js';
 
 // The class's code ("HIST 201" from "HIST 201: United States History"), or its name.
@@ -18,6 +20,27 @@ const level = (m) => (m <= 0 ? 0 : 1 + LEVELS.filter((t) => m >= t).length);
 const short = (d) => dayLabel(d, { weekday: 'short', month: 'short', day: 'numeric' });
 // Rows above this week left in view when the grid first scrolls to today.
 const ROWS_BEFORE = 1;
+
+/**
+ * Open a day from the grid: its week (this or next), with that day's tab showing, or the
+ * Week tab when the day has none (a day off).
+ */
+function openDay(date) {
+  const start = app.thisWeekPlan?.week.start;
+  if (!start || date > addDays(start, 13)) return;
+  const next = date > addDays(start, 6);
+  let days = app.thisWeekPlan.days;
+  if (next) {
+    const { items, settings, weekState } = app.state;
+    days = planNextWeek({ items, settings, weekState, now: Date.now(), shares: app.shares }).days;
+  }
+  const tab = days.some((d) => d.date === date) ? date : 'week';
+  const hash = next ? '#next' : '';
+  window.scrollTo({ top: 0 });
+  if ((location.hash || '') === hash) { app.selectedDay = tab; app.render(); return; }
+  app.pendingDay = tab; // the hash change resets the day tab; this one wins
+  location.hash = hash;
+}
 
 function tipFor(day, mode) {
   const head = short(day.date);
@@ -46,7 +69,7 @@ function renderGrid() {
   const show = (cell) => {
     const lines = cell?.tip;
     if (!lines) { tip.hidden = true; return; }
-    tip.replaceChildren(...lines.map((t, i) => el('div', { className: i ? '' : 'tip-head' }, t)));
+    tip.replaceChildren(...lines.map((t, i) => el('div', { className: i === 0 ? 'tip-head' : t === 'Click to open this day' ? 'tip-go' : '' }, t)));
     tip.hidden = false;
     const w = wrap.getBoundingClientRect();
     const c = cell.getBoundingClientRect();
@@ -61,6 +84,9 @@ function renderGrid() {
   for (const d of g.weeks[0].days) cells.push(el('span', { className: 'sg-wd sg-h' }, dayLabel(d.date, { weekday: 'narrow' })));
   let lastMonth = null;
   let currentRow = 0;
+  // Last day a click can open: the end of next week (the plan covers this week and next).
+  const weekStart = app.thisWeekPlan?.week.start;
+  const openUntil = weekStart ? addDays(weekStart, 13) : '';
   g.weeks.forEach((w, row) => {
     if (w.days.some((d) => d.today)) currentRow = row;
     const shown = w.days.find((d) => !d.out) ?? w.days[0];
@@ -80,8 +106,10 @@ function renderGrid() {
           style = b && b !== a ? `background:linear-gradient(135deg, ${a} 50%, ${b} 50%)` : `background:${a}`;
         } else if (mode === 'load') cls += ` lv${level(d.minutes)}`;
       }
-      const cell = el('span', { className: cls, style });
-      if (!d.out) cell.tip = tipFor(d, mode);
+      // This week's and next week's days open their day tab (the plan only covers those).
+      const go = !d.out && !d.past && d.date <= openUntil;
+      const cell = el('span', { className: go ? `${cls} go` : cls, style, 'data-date': go ? d.date : null });
+      if (!d.out) cell.tip = go ? [...tipFor(d, mode), 'Click to open this day'] : tipFor(d, mode);
       cells.push(cell);
     }
   });
@@ -92,6 +120,7 @@ function renderGrid() {
     className: 'sgrid', 'aria-hidden': 'true',
     onmouseover: (e) => show(e.target.closest('.sg-c')),
     onmouseleave: () => show(null),
+    onclick: (e) => { const c = e.target.closest('.sg-c.go'); if (c) openDay(c.dataset.date); },
   }, cells);
   // The text version for screen readers: what's ahead, in words.
   const words = mode === 'exams'

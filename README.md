@@ -58,10 +58,9 @@ newest file; your settings and history are kept.
 
 ## Using it
 
-- **Just looking?** On the first screen, **See an example semester** shows the planner
-  with made-up classes. **Use my Canvas** clears it when you're ready. To show someone
-  the planner later without your own classes and grades, use **Settings → General →
-  Show example semester**; your classes come back when you leave it.
+- **Showing it to someone?** **Settings → General → Show example semester** loads
+  made-up classes and the tour, so your own grades stay private. Leave it in the same
+  place and your classes come back.
 - **Check off** an item when you finish it. A message pops up with **Undo** and **Log
   time**; logging is optional but makes your estimates better over time. If you opened
   the assignment from the planner or the toolbar button earlier that day, Log time starts

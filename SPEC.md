@@ -72,19 +72,18 @@ behind Show grades: a card per class with Canvas's score, the line chart and the
 picker ("You need 84% on average on the 20 assignments left", or "You'll stay there
 even with zeros" / "Out of reach unless there's extra credit" / "Nothing left").
 
-Example semester (1.8, decided 2026-12-05; `src/storage/sample.js`). "See an example
-semester" on the welcome card (before a school is chosen) loads five made-up classes
+Example semester (1.8, decided 2026-12-05; `src/storage/sample.js`). Settings → General
+→ Show example semester (the only way in or out, so a demo can't start or end by a
+stray click) loads five made-up classes
 built as Canvas data and put through the real sync code: 14-week term, this is week 6,
 past work done by Tuesday of its week and graded, this week's left work fits the hours
 until the target day, exams and projects ahead. Stored with `demo: true` and no school.
-The sidebar says "Example semester"; the This week banner has **Use my Canvas** (a
-plain button, so a stray click in a demo is less likely), which clears it (classes,
-items, history) and keeps settings and onboarding; choosing a school, visiting Canvas,
-or a school arriving from another computer through settings sync does the same first.
-Settings → General → Example semester (decided 2026-12-05) starts it with a school and
-classes already there: your classes, items, progress, week changes, task series and
-school are set aside in storage (`beforeDemo`) and come back when you leave ("Back to my
-classes"), choose a school or visit Canvas. The store screenshots use the same data.
+The tour plays on it. The sidebar and a This week banner say "Example semester", with
+no button. Leave example semester (Settings) clears it (classes, items, history) and
+keeps settings and onboarding; your own classes, items, progress, week changes, task
+series and school, set aside in storage (`beforeDemo`) when it started, come back.
+Choosing a school, visiting Canvas, or a school arriving from another computer through
+settings sync leaves it the same way first. The store screenshots use the same data.
 
 Confirmed from real data (see `test/fixtures/`):
 - Fields: `id`, `name`, `due_at` (UTC ISO), `unlock_at`, `lock_at`, `points_possible`,
@@ -302,14 +301,15 @@ Semester" switch on the forecast panel ("Coming up"). Semester shows "Week N of 
 ends …" (counted from the week the term starts), the next exam with its class code, and
 a grid of the whole term: one row per planning week (same week start as the planner)
 from the week the term starts (or this week, with no term dates; at most 26 weeks), one
-column per weekday. About 8 weeks show; the grid scrolls (mouse wheel over it) and
+column per weekday, small enough that a whole term shows; a longer span scrolls and
 opens on this week, keeping where you scrolled for the visit. A switch colors the days
 by **Exams** (an exam day filled in its class's color, split diagonally when two classes
 have one; legend of those classes below) or **Workload** (minutes due that day, done or
 not: none, under 1 h, 1-2 h, 2-4 h, 4 h+, in clearly separate steps of the accent
 color). Today is outlined; past days are outlines only (their exams and work faded);
-days ahead are filled. Hover shows the date and what's due (with class codes). Screen
-readers get the exams ahead, or the busiest day ahead, in words. Not clickable; the week
+days ahead are filled. Hover shows the date and what's due (with class codes); clicking a day this week or next
+opens its week on that day's tab (the Week tab for a day off). Screen
+readers get the exams ahead, or the busiest day ahead, in words. The week
 list with filter chips that sat under the grid was removed (decided 2026-12-05).
 Classes count only while their term holds today (last term's stay in storage, next
 term's may already be listed). End of term: the latest term end of those classes,
@@ -356,8 +356,9 @@ Catch up group says it).
   minutes; arrow keys switch) plus a Week tab showing every day; opens on today. Each
   day groups items by class (class header with count and minutes; planned order inside
   a class); today's most urgent homework item is marked "up next". The header shows
-  today's count and minutes and the target day with -/+. Pull controls sit in the
-  right column on Next week.
+  today's count and minutes and the target day with -/+. Pull controls are one "Get
+  ahead" bar above Next week's day tabs (decided 2026-12-05; a card in the right column
+  before), so the right column is the overview.
 - App shell (decided 2026-10-04): left sidebar with navigation, a class color key and
   sync status (collapses behind a menu button under 820px); main column with header
   and today's count; right column on wide

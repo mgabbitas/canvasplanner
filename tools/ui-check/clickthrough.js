@@ -14,18 +14,24 @@ async function go(hash) { location.hash = hash; await wait(250); }
 async function runEmpty() {
   await waitFor('.welcome');
   {
-    document.querySelector('[data-key="try-demo"]').click();
+    check('example: not on the welcome card (Settings only)', !document.querySelector('[data-key="try-demo"]'));
+    await go('#settings/general');
+    document.querySelector('[data-key="settings-demo"]').click();
     await waitFor('[data-key="demo-note"]');
     check('example: classes and note show', !!document.querySelector('[data-key="demo-note"]') && $$('.legend li').length === 5, `${$$('.legend li').length} classes`);
-    check('example: sidebar says so', /Example semester/.test(document.querySelector('.side-sync')?.textContent ?? '') && !document.querySelector('[data-key="sync"]'));
+    check('example: no way out but Settings', !document.querySelector('[data-key="demo-note"] button') && !document.querySelector('.side-sync button'));
+    check('example: the tour starts', !!(await waitFor('[data-key="tour"]')));
+    document.querySelector('[data-key="tour-skip"]')?.click(); await wait(150);
+    check('example: sidebar says so', /Example semester/.test(document.querySelector('.side-sync')?.textContent ?? ''));
     check('example: no school saved', window.__store.demo === true && !window.__store.canvas?.host);
     await go('#stats');
     check('example: how early you finish', /days? (early|late)/.test(document.querySelector('.early-cards')?.textContent ?? ''), document.querySelector('.early-cards')?.textContent);
+    await go('#settings/general');
+    document.querySelector('[data-key="settings-demo-leave"]').click();
+    await wait(300);
     await go('#');
-    document.querySelector('[data-key="demo-leave"]').click();
     await waitFor('.welcome');
-    await wait(100);
-    check('example: leaving it clears it', !!document.querySelector('[data-key="try-demo"]') && !window.__store.demo && !Object.keys(window.__store.items ?? {}).length);
+    check('example: leaving it clears it', !window.__store.demo && !Object.keys(window.__store.items ?? {}).length);
   }
   check('welcome shown', !!document.querySelector('.welcome'));
   check('welcome asks for the school first', !!document.querySelector('[data-key="school-input"]') && !document.querySelector('[data-key="welcome-sync"]'));
@@ -126,6 +132,14 @@ async function run() {
     check('grid: workload shades', $$('#rail .sgrid .sg-c[class*="lv"]:not(.lv0)').length > 0 && !document.querySelector('#rail .sgrid .sg-c.exam'));
     check('grid: workload pressed', document.querySelector('[data-key="sgrid-load"]').getAttribute('aria-pressed') === 'true');
     document.querySelector('[data-key="sgrid-exams"]').click(); await wait(200);
+    // Clicking a day opens it: next week's last clickable day lands on #next with its tab.
+    const goCells = $$('#rail .sgrid .sg-c.go');
+    const far = goCells.at(-1);
+    const farDate = far?.dataset.date;
+    far?.click(); await wait(300);
+    const farTab = document.querySelector(`[data-key="daytab-${farDate}"]`) ?? document.querySelector('[data-key="daytab-week"]'); // a day off: the Week tab
+    check('grid: a day opens its week and tab', location.hash === '#next' && farTab?.getAttribute('aria-selected') === 'true', `${location.hash} ${farDate}`);
+    await go('#');
     document.querySelector('[data-key="fc-days"]').click(); await wait(250);
     check('semester: back to 14 days', !!document.querySelector('#rail ol.fc') && window.__store.settings.forecastView === 'days');
   }
@@ -248,7 +262,7 @@ async function run() {
 
   // Next week.
   await go('#next');
-  check('next: pull card', !!document.querySelector('#rail .pullcard'));
+  check('next: get-ahead bar above the days, not in the side panel', !!document.querySelector('#days .pullbar') && !document.querySelector('#rail .pullbar'));
   check('next: day tabs', $$('.day-tab').length >= 2);
   check('next: pull buttons', $$('[data-key^="pull-"]').length > 0);
   // Exams card (depends on today's date, so only when the fixture has one that week).
@@ -473,8 +487,10 @@ async function run() {
     document.querySelector('[data-key="settings-demo"]').click();
     await waitFor('[data-key="demo-note"]');
     check('settings: example semester shows', window.__store.demo === true && $$('.legend li').length === 5 && location.hash === '');
-    check('settings: example offers the way back', /Back to my classes/.test(document.querySelector('[data-key="demo-leave"]')?.textContent ?? ''));
-    document.querySelector('[data-key="demo-leave"]').click(); await wait(400);
+    await waitFor('[data-key="tour"]');
+    document.querySelector('[data-key="tour-skip"]')?.click(); await wait(150);
+    await go('#settings/general');
+    document.querySelector('[data-key="settings-demo-leave"]').click(); await wait(400);
     check('settings: your classes come back', !window.__store.demo && Object.keys(window.__store.items).length === ownItems && window.__store.canvas.host === host,
       `${Object.keys(window.__store.items).length}/${ownItems} items`);
     await go('#settings/general');

@@ -15,7 +15,7 @@ import { applyTheme } from './theme.js';
 import { app, view, settingsTab, classId, saveState, sync, courseName, recordDay, firstRun } from './app.js';
 import { finishDay, openLog, panel } from './items.js';
 import { setNavOpen, renderSidebar, renderHeader, renderWelcome, renderDemoNote } from './shell.js';
-import { renderBanners, renderPullCard, renderForecast, renderDayLayout } from './week.js';
+import { renderBanners, renderPullBar, renderForecast, renderDayLayout } from './week.js';
 import { renderExams } from './exams.js';
 import { renderThemeOffer } from './offers.js';
 import { renderLateNight, renderWhatsNew, settleOnboarding, celebrateAhead, maybeStartTour } from './notes.js';
@@ -108,13 +108,14 @@ function render() {
     fill('extras', []);
   } else if (v === 'next') {
     fill('banners', renderBanners(p));
-    fill('days', days('next'));
+    // Not in #banners: that's a live region, and this bar has controls.
+    fill('days', [renderPullBar(), ...days('next')]);
     fill('extras', [
       panel("Won't fit by next week's target day", p.overflow, 'next', true),
       panel("Can't fit before it's due", p.atRisk.filter((e) => !e.date), 'next', true),
       panel('Extra credit', p.extraCredit, 'next', false, 'if you have time'),
     ]);
-    rail = [renderPullCard(), renderForecast(app.thisWeekPlan), renderExams(p)];
+    rail = [renderForecast(app.thisWeekPlan), renderExams(p)];
   } else {
     // One friendly card at a time: What's new first, then a theme offer another day.
     const whatsNew = renderWhatsNew();
@@ -206,7 +207,8 @@ document.addEventListener('keydown', (e) => {
 window.addEventListener('hashchange', () => {
   if (view() !== 'settings') resetSettingsDraft(); // keep unsaved rules across settings tabs
   app.editingDay = null;
-  app.selectedDay = null;
+  app.selectedDay = app.pendingDay ?? null; // a day opened from the Semester grid
+  app.pendingDay = null;
   app.schoolDraft = null;
   app.classFilter = emptyClassFilter();
   render();

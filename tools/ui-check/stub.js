@@ -49,6 +49,8 @@
     style.textContent = `${q.get('hide')} { display: none !important; }`;
     document.documentElement.append(style);
   }
+  // ?nogate: pulling allowed before this week's work is done (the Get ahead bar's buttons).
+  if (q.has('nogate') && store.settings) store.settings.gatePullOnCompletion = false;
   // ?grades: Show grades on.
   if (q.has('grades') && store.settings) store.settings.showGrades = true;
   // ?newuser: a fresh install that just synced (gets the tour, not What's new).

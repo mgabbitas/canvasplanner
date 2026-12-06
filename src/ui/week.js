@@ -1,5 +1,5 @@
 // The plan itself: banners, day tabs, days grouped by class, day capacity editing,
-// the pull card and the forecast strip.
+// the get-ahead bar and the forecast strip.
 import { el, select, dayLabel, minutesLabel, readInt } from './dom.js';
 import { courseColor } from './theme.js';
 import { PULL_AMOUNTS } from '../planner/plan.js';
@@ -44,38 +44,43 @@ export function renderBanners(p) {
   return out;
 }
 
-export function renderPullCard() {
+/**
+ * Getting ahead on Next week, in one line: pull the next day's work, or about this much.
+ * (A card in the side panel until 1.8; the side panel is now the overview.)
+ */
+export function renderPullBar() {
   const { pull } = app.thisWeekPlan;
   const day = pull.nextDay;
   const byAmount = pull.byAmount[app.pullAmount] ?? [];
   const pullAll = (entries) => updateItems(entries.map((e) => e.id), { pulledIn: true });
   const cap = pull.capMinutes ?? 0;
-  const pct = cap ? Math.min(100, (pull.pulledMinutes / cap) * 100) : 0;
-  return el('section', { className: 'panel pullcard' },
-    el('h2', {}, 'Pull into this week'),
-    el('div', { className: 'meter', 'aria-hidden': 'true' }, el('span', { style: `width:${pct}%` })),
-    el('p', { className: 'hint' }, `${minutesLabel(pull.pulledMinutes)} of ${minutesLabel(cap)} pulled and unfinished`),
-    el('button', {
-      className: 'wide', disabled: !pull.enabled || !day.fits, 'data-key': 'pull-day',
-      title: pull.enabled && !day.fits && day.entries.length ? pullBlockedText(pull, sumMinutes(day.entries)) : '',
-      onclick: () => pullAll(day.entries),
-    }, day.date
-      ? `Pull ${dayLabel(day.date, { weekday: 'long' })}'s ${day.entries.length} (${minutesLabel(sumMinutes(day.entries))})`
-      : 'Nothing left to pull'),
-    el('div', { className: 'pull-amount' },
-      select(PULL_AMOUNTS.map((m) => [String(m), `About ${minutesLabel(m)}`]), String(app.pullAmount), {
-        'aria-label': 'Amount of work to pull', 'data-key': 'pull-size',
-        onchange: (e) => { app.pullAmount = Number(e.target.value); app.render(); },
-      }),
-      el('button', {
-        disabled: !pull.enabled || !byAmount.length, 'data-key': 'pull-size-btn',
-        title: 'Earliest due first, smallest first when due the same day',
-        onclick: () => pullAll(byAmount),
-      }, `Pull ${byAmount.length}`),
-    ),
+  return el('section', {
+    className: 'panel pullbar', 'aria-label': 'Get ahead',
+    title: 'Pulled work moves into this week. Or use Pull → on any item; send it back from This week.',
+  },
+    el('strong', {}, 'Get ahead'),
     pull.enabled
-      ? el('p', { className: 'hint' }, 'Or use Pull → on any item. Pulled items can be sent back from This week.')
-      : el('p', { className: 'hint' }, pullBlockedText(pull)), // information, not a problem
+      ? [
+        el('button', {
+          disabled: !day.fits, 'data-key': 'pull-day',
+          title: !day.fits && day.entries.length ? pullBlockedText(pull, sumMinutes(day.entries)) : '',
+          onclick: () => pullAll(day.entries),
+        }, day.date
+          ? `Pull ${dayLabel(day.date, { weekday: 'long' })}'s ${day.entries.length} (${minutesLabel(sumMinutes(day.entries))})`
+          : 'Nothing left to pull'),
+        el('span', { className: 'muted' }, 'or'),
+        select(PULL_AMOUNTS.map((m) => [String(m), `about ${minutesLabel(m)}`]), String(app.pullAmount), {
+          'aria-label': 'Amount of work to pull', 'data-key': 'pull-size',
+          onchange: (e) => { app.pullAmount = Number(e.target.value); app.render(); },
+        }),
+        el('button', {
+          disabled: !byAmount.length, 'data-key': 'pull-size-btn',
+          title: 'Earliest due first, smallest first when due the same day',
+          onclick: () => pullAll(byAmount),
+        }, `Pull ${byAmount.length}`),
+      ]
+      : el('span', { className: 'muted' }, pullBlockedText(pull)), // information, not a problem
+    cap ? el('span', { className: 'muted pull-used' }, `${minutesLabel(pull.pulledMinutes)} of ${minutesLabel(cap)} pulled`) : null,
   );
 }
 

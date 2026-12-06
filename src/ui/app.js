@@ -23,6 +23,7 @@ export const app = {
   thisWeekPlan: null, // latest plan for this week (pull gate, pull candidates)
   shownPlan: null, // the plan on screen (this week or next)
   selectedDay: null, // day tab shown ('week', a date, or null = first day)
+  pendingDay: null, // a day opened from the Semester grid, shown after the page switches
   navOpen: false, // sidebar open on narrow screens
   classFilter: { keyword: '', type: '', setTo: '' }, // class view filters
   panelOpen: {}, // panels you opened or closed this visit, by title (kept across redraws)
@@ -154,11 +155,12 @@ export async function setSchool(host) {
 export async function tryDemo() {
   await startDemo();
   app.state = await loadState();
+  app.replayTour = true; // the tour, on the example's classes
   location.hash = '';
   app.render();
 }
 
-/** Leave the example semester for the welcome card (your own school next). */
+/** Leave the example semester: your own classes come back (or the welcome card). */
 export async function leaveDemo() {
   await endDemo();
   app.state = await loadState();

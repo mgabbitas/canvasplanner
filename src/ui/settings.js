@@ -505,9 +505,9 @@ function generalSection(ctx) {
       el('small', {}, 'A quick look at the main parts of the planner.')),
     el('div', { className: 'field' }, el('span', {}, 'Example semester'),
       ctx.state.demo
-        ? el('button', { 'data-key': 'settings-demo-leave', onclick: leaveDemo }, ctx.state.demoKept ? 'Back to my classes' : 'Leave the example')
+        ? el('button', { 'data-key': 'settings-demo-leave', onclick: leaveDemo }, 'Leave example semester')
         : el('button', { 'data-key': 'settings-demo', onclick: tryDemo }, 'Show example semester'),
-      el('small', {}, 'Made-up classes, e.g. to show someone the planner without your grades. Your own classes and progress are set aside and come back when you leave it.')),
+      el('small', {}, 'Made-up classes and the tour, to show someone the planner without your grades. Your own classes come back when you leave it here.')),
     advanced('general',
       field('Auto-sync when data is older than (minutes)',
         numberInput('auto-sync', s.autoSyncMinutes, { min: 15, max: 10080, label: 'Auto-sync minutes' },

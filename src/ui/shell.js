@@ -6,7 +6,7 @@ import { openTaskForm } from './taskform.js';
 import { aheadText } from './notes.js';
 import { ACCESS_MESSAGE, isLoginError } from '../sync/canvas.js';
 import { canvasBase, normalizeHost } from '../sync/school.js';
-import { app, IS_FIREFOX, BROWSER, tryDemo, leaveDemo, view, classId, timeAgo, courseName, sync, allowCanvasAccess, setSchool, changeExtraDays, homework, itemCount, streaks, plural, firstRun, required, sumMinutes, saveState } from './app.js';
+import { app, IS_FIREFOX, BROWSER, view, classId, timeAgo, courseName, sync, allowCanvasAccess, setSchool, changeExtraDays, homework, itemCount, streaks, plural, firstRun, required, sumMinutes, saveState } from './app.js';
 
 const NAV = [
   ['', 'this', 'This week', 'week'],
@@ -162,9 +162,6 @@ export function renderWelcome() {
         ' The planner picks up your school from there and brings in your assignments.'),
       el('p', { className: 'hint' }, "Or type your school's Canvas address (what you see in the address bar on Canvas):"),
       schoolForm({ value: suggested, button: 'Save and sync' }),
-      el('p', { className: 'try-demo' }, 'No Canvas handy? ',
-        el('button', { type: 'button', className: 'link', onclick: tryDemo, 'data-key': 'try-demo' }, 'See an example semester'),
-        ' with made-up classes.'),
       el('p', { className: 'hint' }, 'The planner uses your existing Canvas login in this browser and only reads your assignments.'),
       el('p', { className: 'hint' }, 'The planner is also your new tab page. You can turn that off in Settings → General.'));
   }
@@ -189,12 +186,11 @@ export function renderWelcome() {
   );
 }
 
-/** While the example semester shows: what it is, and the way to your own classes. */
+/** While the example semester shows: what it is. Leaving it is in Settings only, so a demo can't end by a stray click. */
 export function renderDemoNote() {
   if (!app.state.demo) return null;
   return el('div', { className: 'banner offer', 'data-key': 'demo-note' },
-    el('span', {}, el('strong', {}, 'Example semester'), ' with made-up classes. Try checking things off, the Semester view, and Stats.'),
-    el('button', { onclick: leaveDemo, 'data-key': 'demo-leave' }, app.state.demoKept ? 'Back to my classes' : 'Use my Canvas'));
+    el('span', {}, el('strong', {}, 'Example semester'), ' with made-up classes.'));
 }
 
 /** The two streak counters, side by side. `lit` when this week / today already counts. */
