@@ -101,19 +101,17 @@ async function run() {
   check('sidebar nav', $$('.nav-link').length === 5 && !!document.querySelector('[data-key="open-canvas"]'));
   check('class legend', $$('.legend li').length > 0, `${$$('.legend li').length} classes`);
   check('rail forecast', !!document.querySelector('#rail .forecast'));
-  // Semester view: switch, weeks to the end of term, filter chips, back to 14 days.
+  // Semester view: switch, the term as a grid (weeks as rows), scrolled to this week, back to 14 days.
   {
-    document.querySelector('[data-key="fc-semester"]').click(); await wait(250);
-    const weeks = $$('#rail .sem-week');
+    document.querySelector('[data-key="fc-semester"]').click(); await wait(300);
     check('semester: switch saved', window.__store.settings.forecastView === 'semester');
-    check('semester: weeks to the end of term', weeks.length >= 8 && weeks[0].classList.contains('current'), `${weeks.length} weeks`);
     check('semester: week number', /Week \d+ of \d+/.test(document.querySelector('.sem-head')?.textContent ?? ''), document.querySelector('.sem-head')?.textContent);
-    const before = $$('#rail .sem-items li').length;
-    document.querySelector('[data-key="sem-other"]').click(); await wait(200);
-    const after = $$('#rail .sem-items li').length;
-    check('semester: Other shows more', after > before, `${before} -> ${after}`);
-    check('semester: chip pressed', document.querySelector('[data-key="sem-other"]').getAttribute('aria-pressed') === 'true');
-    document.querySelector('[data-key="sem-other"]').click(); await wait(200);
+    check('semester: no week list under the grid', !document.querySelector('#rail .sem-week') && !document.querySelector('[data-key="sem-other"]'));
+    const scroller = document.querySelector('#rail .sgrid-scroll');
+    const todayCell = document.querySelector('#rail .sgrid .sg-c.today');
+    const inView = (c) => { const r = c.getBoundingClientRect(); const v = scroller.getBoundingClientRect(); return r.top >= v.top && r.bottom <= v.bottom; };
+    check('grid: today in view', todayCell && inView(todayCell), `scrollTop ${scroller?.scrollTop}`);
+    check('grid: 7 columns', getComputedStyle(document.querySelector('#rail .sgrid')).gridTemplateColumns.split(' ').length === 8);
     // The heat map: whole weeks, today outlined once, exams in class colors, Workload shades.
     const cells = $$('#rail .sgrid .sg-c');
     check('grid: whole weeks', cells.length > 0 && cells.length % 7 === 0, `${cells.length} cells`);
@@ -468,6 +466,19 @@ async function run() {
   document.querySelector('[data-key="tour-skip"]')?.click(); await wait(150);
   check('skip tour', !document.querySelector('[data-key="tour"]'));
   await go('#settings/general');
+  // Example semester from Settings: your classes are set aside and come back.
+  {
+    const ownItems = Object.keys(window.__store.items).length;
+    const host = window.__store.canvas.host;
+    document.querySelector('[data-key="settings-demo"]').click();
+    await waitFor('[data-key="demo-note"]');
+    check('settings: example semester shows', window.__store.demo === true && $$('.legend li').length === 5 && location.hash === '');
+    check('settings: example offers the way back', /Back to my classes/.test(document.querySelector('[data-key="demo-leave"]')?.textContent ?? ''));
+    document.querySelector('[data-key="demo-leave"]').click(); await wait(400);
+    check('settings: your classes come back', !window.__store.demo && Object.keys(window.__store.items).length === ownItems && window.__store.canvas.host === host,
+      `${Object.keys(window.__store.items).length}/${ownItems} items`);
+    await go('#settings/general');
+  }
   const gate = document.querySelector('[data-key="gatePullOnCompletion"]');
   gate.checked = false; fire(gate, 'change'); await wait(200);
   check('gate off', window.__store.settings.gatePullOnCompletion === false);

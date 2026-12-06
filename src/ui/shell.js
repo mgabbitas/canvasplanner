@@ -194,7 +194,7 @@ export function renderDemoNote() {
   if (!app.state.demo) return null;
   return el('div', { className: 'banner offer', 'data-key': 'demo-note' },
     el('span', {}, el('strong', {}, 'Example semester'), ' with made-up classes. Try checking things off, the Semester view, and Stats.'),
-    el('button', { onclick: leaveDemo, 'data-key': 'demo-leave' }, 'Use my Canvas'));
+    el('button', { onclick: leaveDemo, 'data-key': 'demo-leave' }, app.state.demoKept ? 'Back to my classes' : 'Use my Canvas'));
 }
 
 /** The two streak counters, side by side. `lit` when this week / today already counts. */

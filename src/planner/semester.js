@@ -4,8 +4,8 @@
 import { addDays, daysBetween, maxDate, minDate, planningWeek, toLocalDate, weekday } from './dates.js';
 import { isActive, isClosed, isExam, isOptional, toEntry } from './plan.js';
 
-// A term end this much later than the last due date (or the other way round) is not the
-// real end of your work (e.g. a term that runs on for grading): take the earlier one.
+// A due date at most this far past the term end stretches the semester to it; further
+// out, it's a stray and the term end stays.
 export const END_GAP_DAYS = 21;
 // With no term dates and nothing due, still show a few weeks.
 const FALLBACK_WEEKS = 4;
@@ -37,16 +37,15 @@ export function termDates(courses, settings, today) {
 }
 
 /**
- * The last day to show: the later of the term end and the last due date, unless that
- * one is more than END_GAP_DAYS past the other (then the earlier). Either alone is used
- * as is; with neither, a few weeks from today.
+ * The last day to show: the term end, or the last due date if that's later by at most
+ * END_GAP_DAYS. No term end: the last due date; neither: a few weeks from today.
  */
 export function semesterEnd(termEnd, lastDue, today) {
-  if (termEnd && lastDue) {
-    const [early, late] = termEnd <= lastDue ? [termEnd, lastDue] : [lastDue, termEnd];
-    return daysBetween(early, late) > END_GAP_DAYS ? early : late;
-  }
-  return termEnd ?? lastDue ?? addDays(today, FALLBACK_WEEKS * 7 - 1);
+  // The term end wins; a due date a little past it (a final graded late) stretches it.
+  // Early in a term only a few weeks are published, so an earlier last due date says
+  // nothing about the end; one far past the term end is a stray (decided 2026-12-05).
+  if (termEnd) return lastDue && lastDue > termEnd && daysBetween(termEnd, lastDue) <= END_GAP_DAYS ? lastDue : termEnd;
+  return lastDue ?? addDays(today, FALLBACK_WEEKS * 7 - 1);
 }
 
 export const isProject = (entry) => !isExam(entry.item)

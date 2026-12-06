@@ -12,10 +12,9 @@ Wednesday instead of piling up on Saturday.
 
 - **Plans your week.** Each day shows what to work on, grouped by class, with how many
   items and minutes it adds up to. Today's most urgent item is marked **up next**.
-- **Shows the whole semester.** Switch the forecast to **Semester** to see every week until
-  the end of term: how much is due against the time you have, and when your exams and
-  projects are, so you know how far off the final is. A calendar grid of the term colors
-  each exam day by class, or each day by how much is due.
+- **Shows the whole semester.** Switch the forecast to **Semester** for a grid of the term,
+  one row per week: each exam day in its class's color, or each day shaded by how much
+  is due, so you know how far off the final is.
 - **Flags what's urgent.** Anything due today is red; overdue work sits in a Catch up
   list at the top of today.
 - **Fits your schedule.** You choose how many minutes you have each day; work that
@@ -60,7 +59,9 @@ newest file; your settings and history are kept.
 ## Using it
 
 - **Just looking?** On the first screen, **See an example semester** shows the planner
-  with made-up classes. **Use my Canvas** clears it when you're ready.
+  with made-up classes. **Use my Canvas** clears it when you're ready. To show someone
+  the planner later without your own classes and grades, use **Settings → General →
+  Show example semester**; your classes come back when you leave it.
 - **Check off** an item when you finish it. A message pops up with **Undo** and **Log
   time**; logging is optional but makes your estimates better over time. If you opened
   the assignment from the planner or the toolbar button earlier that day, Log time starts

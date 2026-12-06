@@ -399,6 +399,8 @@ export function migrate(raw) {
     canvas: validateCanvas(r.canvas, r),
     // The example semester is showing (1.8): the first real school or sync replaces it.
     demo: r.demo === true,
+    // ...entered from Settings, with your own classes set aside to come back.
+    demoKept: r.demo === true && isObj(r.beforeDemo),
     // The stamp of the last synced copy this computer took or sent (settings sync), and
     // this computer's random id there.
     settingsSyncedAt: Number.isFinite(r.settingsSyncedAt) && r.settingsSyncedAt > 0 ? r.settingsSyncedAt : null,

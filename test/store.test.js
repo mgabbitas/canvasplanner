@@ -144,3 +144,22 @@ test('example semester: a school arriving from another computer ends it first', 
     [false, school.host, 0, 0]);
   assert.equal(s.settings.look, 'forest');
 });
+
+test('example semester from Settings: your own classes and school come back when you leave it', async () => {
+  const { computer } = world();
+  const a = computer();
+  await on(a, async () => {
+    const mine = { id: '5', courseId: '1', title: 'My essay', type: 'upload', dueAt: '2026-12-10T06:59:00Z', manualDone: true, doneOn: '2026-12-04' };
+    await save({ canvas: school, items: { 5: mine }, courses: { 1: { name: 'Physics' } }, dayLog: { '2026-12-04': { left: [] } } });
+    await startDemo(new Date(2026, 11, 5, 10).getTime());
+    const d = await loadState();
+    assert.deepEqual([d.demo, d.demoKept, d.canvas.host, Boolean(d.items[5])], [true, true, null, false]);
+    assert.deepEqual(d.weekState, {});
+    await startDemo(); // already showing: nothing happens (your data stays set aside)
+    assert.equal(await endDemo(), true);
+    const back = await loadState();
+    assert.deepEqual([back.demo, back.demoKept, back.canvas.host, back.items[5]?.title, back.items[5]?.manualDone, back.courses[1]?.name, Object.keys(back.dayLog)],
+      [false, false, school.host, 'My essay', true, 'Physics', ['2026-12-04']]);
+    assert.equal((await browser.storage.local.get(null)).beforeDemo, undefined);
+  });
+});

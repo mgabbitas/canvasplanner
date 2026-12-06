@@ -80,7 +80,11 @@ until the target day, exams and projects ahead. Stored with `demo: true` and no 
 The sidebar says "Example semester"; the This week banner has **Use my Canvas** (a
 plain button, so a stray click in a demo is less likely), which clears it (classes,
 items, history) and keeps settings and onboarding; choosing a school, visiting Canvas,
-or a school arriving from another computer through settings sync does the same first. The store screenshots use the same data.
+or a school arriving from another computer through settings sync does the same first.
+Settings → General → Example semester (decided 2026-12-05) starts it with a school and
+classes already there: your classes, items, progress, week changes, task series and
+school are set aside in storage (`beforeDemo`) and come back when you leave ("Back to my
+classes"), choose a school or visit Canvas. The store screenshots use the same data.
 
 Confirmed from real data (see `test/fixtures/`):
 - Fields: `id`, `name`, `due_at` (UTC ISO), `unlock_at`, `lock_at`, `points_possible`,
@@ -294,24 +298,25 @@ each bar has its item count on top and weekday and date below; a note explains t
 amber only when an amber day is shown).
 
 Semester view (1.8, decided 2026-12-05; `src/planner/semester.js`): a "14 days /
-Semester" switch on the forecast panel. Semester shows each planning week (same week
-start as the planner) from this one to the end of term: minutes of undone work *due*
-that week (not in-class, not optional) against that week's homework time (days still
-ahead only; days off and hours set for a date count), amber when over. Under each week,
-its items by kind (class code first, e.g. "HIST 201 · Midterm exam", so classes never differ by color alone), with filter chips that switch on and off on their own: Exams (by
-title, as everywhere), Projects (title says project, essay, paper, presentation or
-portfolio, or 3 h or more; not "report", routine at BYU-I), Other (off by default).
-End of term: the latest term end of your planned classes vs. the last due date (done
-or not); the later one, unless it's more than 3 weeks past the other, then the earlier.
-Either alone as is; neither: four weeks. "Week N of M" counts from the week the term
-starts. Read-only: nothing is moved or planned here.
-Above the weeks, a calendar grid of the whole term (decided 2026-12-05), one column per
-week from the week the term starts (or this week, with no term dates; at most 26
-weeks), one row per weekday. A switch colors the days by **Exams** (an exam day filled
-in its class's color, split diagonally when two classes have one; legend of those
-classes below) or **Workload** (minutes due that day, done or not: none, under 1 h,
-1-2 h, 2-4 h, 4 h+, in the accent color). Today is outlined, past days faded. Hover
-shows the date and what's due; the week list is the text version. Not clickable.
+Semester" switch on the forecast panel ("Coming up"). Semester shows "Week N of M ·
+ends …" (counted from the week the term starts), the next exam with its class code, and
+a grid of the whole term: one row per planning week (same week start as the planner)
+from the week the term starts (or this week, with no term dates; at most 26 weeks), one
+column per weekday. About 8 weeks show; the grid scrolls (mouse wheel over it) and
+opens on this week, keeping where you scrolled for the visit. A switch colors the days
+by **Exams** (an exam day filled in its class's color, split diagonally when two classes
+have one; legend of those classes below) or **Workload** (minutes due that day, done or
+not: none, under 1 h, 1-2 h, 2-4 h, 4 h+, in clearly separate steps of the accent
+color). Today is outlined; past days are outlines only (their exams and work faded);
+days ahead are filled. Hover shows the date and what's due (with class codes). Screen
+readers get the exams ahead, or the busiest day ahead, in words. Not clickable; the week
+list with filter chips that sat under the grid was removed (decided 2026-12-05).
+Classes count only while their term holds today (last term's stay in storage, next
+term's may already be listed). End of term: the latest term end of those classes,
+stretched to the last due date (done or not) if that is later by at most 3 weeks; a due
+date further out is a stray, and an earlier one says nothing (early in a term only a
+few weeks are published) (decided 2026-12-05). No term end: the last due date; neither:
+four weeks. Read-only: nothing is moved or planned here.
 
 Over and bonus (decided 2026-11-11): a day is `over` when its load, not counting work you
 moved there yourself, is past its hours and it still has unfinished work you didn't move

@@ -30,11 +30,12 @@ const run = (items, over = {}) => semester({
   weekState: over.weekState ?? {}, now: iso(over.now ?? SAT),
 });
 
-test('semesterEnd: the later of term end and last due date, unless it is weeks later', () => {
+test('semesterEnd: the term end, stretched by a due date a little past it', () => {
   assert.equal(semesterEnd('2026-12-20', '2026-12-17', '2026-12-05'), '2026-12-20'); // real BYU-I: days apart
   assert.equal(semesterEnd('2026-12-17', '2026-12-20', '2026-12-05'), '2026-12-20');
   assert.equal(semesterEnd('2026-12-20', '2026-12-30', '2026-12-05'), '2026-12-30'); // 10 days: still the later
-  assert.equal(semesterEnd('2027-02-01', '2026-12-17', '2026-12-05'), '2026-12-17'); // a term that runs on: no
+  assert.equal(semesterEnd('2027-02-01', '2026-12-17', '2026-12-05'), '2027-02-01'); // early in a term: the term end
+  assert.equal(semesterEnd('2027-04-10', '2027-01-25', '2027-01-06'), '2027-04-10'); // only 3 weeks published yet
   assert.equal(semesterEnd('2026-12-17', '2027-03-01', '2026-12-05'), '2026-12-17'); // a stray far-off due date: no
   assert.equal(semesterEnd(null, '2026-12-17', '2026-12-05'), '2026-12-17');
   assert.equal(semesterEnd('2026-12-20', null, '2026-12-05'), '2026-12-20');

@@ -341,48 +341,34 @@ ol.fc li.over .fc-bar > div { background: var(--heavy); opacity: 1; }
 .sem-next.muted { color: var(--muted); }
 .sgrid-wrap { position: relative; margin: 10px 0 4px; container-type: inline-size; }
 .sgrid-wrap .seg { margin: 0 0 8px; }
-.sgrid-scroll { overflow-x: auto; padding: 2px 16px 2px 2px; }
-.sgrid { --cell: clamp(10px, (100cqi - 2.8em - 18px) / var(--weeks, 15) - 3px, 26px); display: grid; grid-template-columns: 2.8em; grid-template-rows: auto repeat(7, var(--cell)); grid-auto-flow: column; grid-auto-columns: var(--cell); gap: 3px; width: max-content; font-size: 11px; color: var(--muted); }
-.sgrid .sg-wd { line-height: var(--cell); }
-.sgrid .sg-m { white-space: nowrap; overflow: visible; line-height: 1.4; height: 1.4em; }
-.sg-c { display: block; width: var(--cell); height: var(--cell); border-radius: 3px; background: var(--surface-2); }
+/* One row per week, one column per weekday; about 8 weeks in view, the rest scrolls. */
+.sgrid-scroll { --cell: clamp(18px, (100cqi - 2.6em - 40px) / 7, 34px); max-height: calc(8 * (var(--cell) + 4px) + 1.8em); overflow-y: auto; overscroll-behavior: contain; padding: 0 2px 3px; width: max-content; max-width: 100%; }
+.sgrid { display: grid; grid-template-columns: 2.6em repeat(7, var(--cell)); grid-auto-rows: var(--cell); gap: 4px; font-size: 11px; color: var(--muted); }
+.sgrid .sg-h { position: sticky; top: 0; z-index: 1; height: 1.8em; line-height: 1.8em; background: var(--surface); text-align: center; }
+.sgrid .sg-m { white-space: nowrap; line-height: var(--cell); }
+.sg-c { display: block; width: var(--cell); height: var(--cell); border-radius: 4px; background: color-mix(in srgb, var(--text) 11%, var(--surface)); }
 .sgrid .sg-c.out { visibility: hidden; }
-.sgrid .sg-c.past { opacity: 0.45; }
-.sgrid .sg-c.today { outline: 2px solid var(--text); outline-offset: 1px; opacity: 1; }
-.sg-c.lv1 { background: color-mix(in srgb, var(--accent) 25%, var(--surface-2)); }
-.sg-c.lv2 { background: color-mix(in srgb, var(--accent) 50%, var(--surface-2)); }
-.sg-c.lv3 { background: color-mix(in srgb, var(--accent) 75%, var(--surface-2)); }
-.sg-c.lv4 { background: var(--accent); }
+/* Past days: an outline only; past exams and work faded well back. */
+.sgrid .sg-c.past:not(.exam):not([class*="lv"]), .sgrid .sg-c.past.lv0 { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent); }
+.sgrid .sg-c.past.exam, .sgrid .sg-c.past[class*="lv"]:not(.lv0) { opacity: 0.3; box-shadow: none; }
+.sgrid .sg-c.today { outline: 2px solid var(--text); outline-offset: 2px; }
+.sg-c.exam { box-shadow: none; }
+.sg-c.lv1 { background: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
+.sg-c.lv2 { background: color-mix(in srgb, var(--accent) 60%, var(--surface)); }
+.sg-c.lv3 { background: var(--accent); }
+.sg-c.lv4 { background: color-mix(in srgb, var(--accent) 55%, #000); }
+:root[data-mode="dark"] .sg-c.lv3 { background: color-mix(in srgb, var(--accent) 80%, #fff); }
+:root[data-mode="dark"] .sg-c.lv4 { background: color-mix(in srgb, var(--accent) 45%, #fff); }
+.sg-c[class*="lv"]:not(.lv0) { box-shadow: none; }
 .sg-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0 0; font-size: 12px; color: var(--muted); }
 .sg-legend.muted { display: block; }
 .sg-key { display: inline-flex; align-items: center; gap: 5px; color: var(--text); }
 .sg-key .dot { width: 8px; height: 8px; }
 .sg-scale { gap: 3px; }
-.sg-scale .sg-c { width: 11px; height: 11px; }
+.sg-scale .sg-c { width: 12px; height: 12px; }
 .sgrid-tip { position: absolute; transform: translate(-50%, -100%); z-index: 5; max-width: 260px; padding: 6px 8px; border-radius: 6px; background: var(--text); color: var(--bg); font-size: 12px; line-height: 1.35; pointer-events: none; box-shadow: 0 2px 8px rgb(0 0 0 / 0.2); }
 .sgrid-tip > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sgrid-tip .tip-head { font-weight: 600; }
-.sem-filters { display: flex; gap: 6px; margin: 8px 0 10px; }
-.chip.toggle { cursor: pointer; background: transparent; }
-.chip.toggle[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
-ol.sem { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.sem-row { display: grid; grid-template-columns: 5.2em 1fr auto; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
-.sem-week.current .sem-label { color: var(--text); font-weight: 700; }
-.sem-label, .sem-hours { white-space: nowrap; }
-.sem-hours { text-align: right; font-variant-numeric: tabular-nums; min-width: 4.4em; }
-.sem-bar { height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
-.sem-bar > div { height: 100%; background: color-mix(in srgb, var(--plan, var(--accent)) 30%, #a7b0bd); }
-:root[data-mode="dark"] .sem-bar > div { background: color-mix(in srgb, var(--plan, var(--accent)) 30%, #4f5866); }
-.sem-week.over .sem-bar > div { background: var(--heavy); }
-.sem-items { list-style: none; margin: 4px 0 2px; padding: 0 0 0 4px; display: grid; gap: 2px; font-size: 13px; }
-.sem-items li { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; min-width: 0; }
-.sem-items li > :nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
-.sem-items li.exam > :nth-child(2) { font-weight: 600; }
-.sem-items a { text-decoration: none; }
-.sem-code { color: var(--muted); font-weight: 400; }
-.sem-items a:hover, .sem-items a:focus-visible { text-decoration: underline; }
-.sem-items .dot { width: 8px; height: 8px; }
-.sem-day { font-size: 12px; color: var(--muted); }
 
 /* ---------- 7. Settings ---------- */
 nav.subtabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px; }

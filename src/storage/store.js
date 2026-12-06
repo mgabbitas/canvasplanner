@@ -92,20 +92,38 @@ export async function pullSettings() {
   return false;
 }
 
-/** Load the example semester (made-up classes) on a computer with no school yet. */
+// Your own data while the example semester shows (1.8, Settings → General): set aside
+// under this key and put back when you leave it.
+const BEFORE_DEMO = 'beforeDemo';
+const OWN_DATA = ['items', 'meta', 'weekState', 'courses', 'dayLog', 'taskSeries', 'canvas'];
+
+/**
+ * Load the example semester (made-up classes). From the welcome card there's nothing to
+ * keep; from Settings your classes, progress and school are set aside until you leave.
+ */
 export async function startDemo(now = Date.now()) {
-  await save(sampleState(now), { fromSync: true });
+  const s = migrate(await browser.storage.local.get(null));
+  if (s.demo) return;
+  const own = s.canvas.host || Object.keys(s.items).length
+    ? Object.fromEntries(OWN_DATA.map((k) => [k, s[k]])) : null;
+  await save({ ...sampleState(now), weekState: {}, taskSeries: {}, ...(own ? { [BEFORE_DEMO]: own } : {}) }, { fromSync: true });
 }
 
 /**
  * Leave the example semester: its classes, assignments and history go; your settings,
- * themes and onboarding stay. Does nothing when the example isn't showing.
+ * themes and onboarding stay, and your own data set aside by startDemo comes back.
+ * Does nothing when the example isn't showing.
  */
 export async function endDemo() {
-  const s = migrate(await browser.storage.local.get(null));
+  const raw = await browser.storage.local.get(null);
+  const s = migrate(raw);
   if (!s.demo) return false;
+  const own = raw[BEFORE_DEMO] && typeof raw[BEFORE_DEMO] === 'object' ? migrate(raw[BEFORE_DEMO]) : null;
   await browser.storage.local.clear();
-  await save({ settings: s.settings, onboarding: s.onboarding, syncDevice: s.syncDevice, settingsSyncedAt: s.settingsSyncedAt }, { fromSync: true });
+  await save({
+    settings: s.settings, onboarding: s.onboarding, syncDevice: s.syncDevice, settingsSyncedAt: s.settingsSyncedAt,
+    ...(own ? Object.fromEntries(OWN_DATA.map((k) => [k, own[k]])) : {}),
+  }, { fromSync: true });
   return true;
 }
 

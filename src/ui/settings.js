@@ -10,7 +10,7 @@ import { el, select, WEEKDAYS, TYPE_LABELS, minutesLabel, readInt } from './dom.
 import { ACCENTS, ACCENT_COLORS, THEMES, CLASS_COLORS, courseColorKey, courseColor, lookColors, neonVars } from './theme.js';
 import { palette, accentAdjusted } from './color.js';
 import { showToast } from './toast.js';
-import { app } from './app.js';
+import { app, tryDemo, leaveDemo } from './app.js';
 import { toLocalDate } from '../planner/dates.js';
 import { schoolForm } from './shell.js';
 import { clearThisComputer, clearEverywhere } from '../storage/store.js';
@@ -503,6 +503,11 @@ function generalSection(ctx) {
     el('div', { className: 'field' }, el('span', {}, 'Tour'),
       el('button', { 'data-key': 'replay-tour', onclick: () => { app.replayTour = true; location.hash = ''; } }, 'Take the tour'),
       el('small', {}, 'A quick look at the main parts of the planner.')),
+    el('div', { className: 'field' }, el('span', {}, 'Example semester'),
+      ctx.state.demo
+        ? el('button', { 'data-key': 'settings-demo-leave', onclick: leaveDemo }, ctx.state.demoKept ? 'Back to my classes' : 'Leave the example')
+        : el('button', { 'data-key': 'settings-demo', onclick: tryDemo }, 'Show example semester'),
+      el('small', {}, 'Made-up classes, e.g. to show someone the planner without your grades. Your own classes and progress are set aside and come back when you leave it.')),
     advanced('general',
       field('Auto-sync when data is older than (minutes)',
         numberInput('auto-sync', s.autoSyncMinutes, { min: 15, max: 10080, label: 'Auto-sync minutes' },
