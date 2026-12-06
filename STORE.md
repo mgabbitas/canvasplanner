@@ -21,23 +21,24 @@ the description, and fresh screenshots.
 | GitHub releases | <https://github.com/mgabbitas/canvasplanner/releases> |
 | Privacy policy | `PRIVACY.md` (AMO wants the text pasted; Chrome wants the URL below) |
 
-## This release: 1.7.0
+## This release: 1.8.0
 
 **Release notes** (AMO "Release notes" box on upload; also the top of the GitHub Release):
 
 ```
-New in 1.7.0:
-- Same settings on your other computers: your settings, class names and colors follow you through your browser's own sync. Assignments and progress stay on each computer. Turn it off in Settings → General.
-- Measured time: open an assignment from the planner or toolbar button, and when you check it off, Log time starts with how long it's been.
-- Streaks: click the streak card to open Stats, with your current and best streaks and which recent weeks and days counted.
-- New tabs can skip the planner: turn off "Show the planner on new tabs" for a nearly blank page with a link instead.
-- An exam due next week that's already open shows in the Exams card, so you can take it early.
-- "Clear all data" now clears just this computer, with a separate option for every computer.
-- Smaller fixes: a "pick a day" chip on narrow screens, calmer reds in the Christmas and Patriotic themes, an aligned top row, and shorter wording.
+New in 1.8.0:
+- Semester view: switch Coming up to Semester to see the whole term as a grid, colored by exams or by workload. Click a day this week or next to open it.
+- How early you finish: Stats shows your typical finish before the due date and whether it's improving.
+- Grades over time: with Show grades on, each class gets a chart of your grade and what you need on the rest to finish where you want.
+- Example semester: new installs take the tour on made-up classes, then connect Canvas. Settings → General → Show example semester brings it back, to show someone the planner without your grades.
+- Get ahead: pulling work from next week is one bar at the top of Next week.
+- The toolbar button lists today's work first, with overdue work after it.
+- Smaller fixes: a tour in screen order, work you pulled in is never "behind plan", clearer login errors, Settings checkboxes beside their labels, and Stats fits phones.
 ```
 
 **Listing changes this release:** description updated (paste it in both stores);
-new screenshots in `web-ext-artifacts/store/1.7.0/`.
+new screenshots in `web-ext-artifacts/store/1.8.0/`; reviewer notes updated (AMO, only
+if asked).
 
 ## Every release: steps
 
@@ -106,7 +107,7 @@ Turns your Canvas assignments into a weekly plan with earlier target days, so ho
 **Short description** (Chrome reads it from `manifest.json`; nothing to paste):
 "Plans self-assigned target dates for your Canvas assignments, so work gets done early."
 
-**Description** (both stores, current as of 1.7.0):
+**Description** (both stores, current as of 1.8.0):
 
 ```
 Planner for Canvas turns your Canvas assignments into a weekly plan. Instead of working to the official due dates, every assignment gets an earlier target day, and the week's work is spread across the time you actually have each day, so it's done by Wednesday instead of piling up on the weekend.
@@ -115,15 +116,18 @@ What it does:
 • Plans your week: each day shows what to work on, grouped by class, with how long it should take. Today's most urgent item is marked "up next".
 • Fits your schedule: set how much homework time you have each day and which day you want to be done by. Work that doesn't fit is called out, never quietly pushed past its due date. Got a free evening? +30m / +1h adds time to today.
 • Plans around exams: pick the day you'll take an online exam, and add study time the day before or spread it out.
+• Shows the whole semester: a grid of every week, colored by exams or by workload, so busy weeks don't sneak up on you.
 • Splits big assignments: choose the days to work on it, and move each part like any item.
 • Shows what matters for your grade: assignments worth 5% or more show their share of the grade, and overdue work that counts most comes first. Class scores stay hidden unless you turn on "Show grades".
 • Flags what's urgent: due today, due tomorrow and overdue work stand out.
 • Takes your own tasks: add things Canvas doesn't track, one-off or repeating.
-• Learns your pace: log how long things took, and Stats suggests better estimates.
+• Learns your pace: log how long things took, and Stats suggests better estimates. Stats also shows how many days early you typically finish.
+• Grades over time (optional): a chart of each class's grade, and what you need on the rest to finish where you want.
 • Streaks for weeks on target and days on plan.
 • Toolbar button with today's list and a count of what's left.
 • Same settings on your other computers, through your browser's own sync.
 • Themes, dark mode, holiday looks, and a calendar (.ics) export.
+• An example semester with made-up classes, for the first-time tour or for showing someone the planner.
 
 Heads up: the planner becomes your new tab page, and the first time you open Canvas in a browser session it opens the planner and syncs (you can turn both off in Settings → General).
 
@@ -135,7 +139,7 @@ Works with any school's Canvas at an instructure.com address (like byui.instruct
 **Notes for reviewers** (AMO, only if asked; fine for Chrome too):
 
 ```
-Plain JavaScript, no bundler, no minification, no remote code; the zip is the source (also at https://github.com/mgabbitas/canvasplanner, MIT). Network requests go only to the Canvas address the user enters (always *.instructure.com), GET only, with credentials: 'include' so the browser's existing Canvas login is used. Canvas text is inserted with textContent only. Testing needs a Canvas account; without one you'll see the first-run screen asking for a school address.
+Plain JavaScript, no bundler, no minification, no remote code; the zip is the source (also at https://github.com/mgabbitas/canvasplanner, MIT). Network requests go only to the Canvas address the user enters (always *.instructure.com), GET only, with credentials: 'include' so the browser's existing Canvas login is used. Canvas text is inserted with textContent only. Without a Canvas account, a fresh install shows an example semester with made-up classes and a short tour; after the tour it asks for a school address. Settings → General → Show example semester brings the example back.
 ```
 
 ### Chrome Privacy tab (paste only if Chrome asks again or permissions change)

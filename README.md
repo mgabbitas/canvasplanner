@@ -49,7 +49,8 @@ Planner for Canvas is an independent project, not made by or affiliated with Ins
 
 The planner also becomes your **new tab page**, so it's one Ctrl+T away. The toolbar
 button shows how many items are left today; click it to check things off without
-opening the planner.
+opening the planner. (In Chrome, the grey bar at the bottom of a new tab is Chrome's own:
+hide it in **Customize Chrome → Show footer**.)
 
 **Without the store (Firefox):** download
 [canvas-planner.xpi](https://github.com/mgabbitas/canvasplanner/releases/latest/download/canvas-planner.xpi)
@@ -132,6 +133,14 @@ Requirements and design decisions are in [SPEC.md](SPEC.md). MIT licensed (see
 
 ## Changelog
 
+- **1.8.0**: Coming up has a Semester view: the whole term as a grid, colored by exams
+  or by workload; click a day this week or next to open it. Stats shows how early you
+  finish, and with Show grades, a chart for each class and what you need on the rest.
+  New installs get the tour on an example semester, then connect Canvas; Settings →
+  General → Show example semester brings it back for showing someone. Pulling ahead is
+  one Get ahead bar on Next week. The toolbar popup lists today's work first. Fixes from
+  the design review: a reordered tour, work pulled in is never "behind plan", clearer
+  login errors, Settings checkboxes beside their labels, Stats fits phones.
 - **1.7.0**: Your settings, class names and colors follow you to your other computers
   through the browser's own sync (Settings → General). If you opened an assignment from
   the planner, Log time starts with how long it's been. The streak card opens Stats,
