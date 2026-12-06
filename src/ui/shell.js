@@ -242,7 +242,7 @@ export function renderHeader(p) {
 
   let subtitle = null;
   if (v === 'settings') subtitle = el('p', { className: 'subtitle' }, 'Changes save automatically.');
-  if (v === 'stats') subtitle = el('p', { className: 'subtitle' }, 'How long your work actually takes, from the times you log.');
+  if (v === 'stats') subtitle = el('p', { className: 'subtitle' }, 'How early you finish and how long your work takes.');
   if (v === 'class') subtitle = el('p', { className: 'subtitle' }, 'Everything left in this class. Filter, then set many estimates at once.');
   if (weekView && !firstRun()) {
     const today = v === 'this' ? p.days.find((d) => d.date === p.today) : null;

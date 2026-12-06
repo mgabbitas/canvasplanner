@@ -492,6 +492,7 @@ button.warn { color: var(--warn-text); border-color: var(--warn-text); backgroun
 .stat-card span { color: var(--muted); font-size: 12px; }
 .stat-card small { color: var(--muted); font-size: 12px; margin-top: 4px; }
 .streak-cards { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.early-cards { margin-top: 10px; }
 .streak-cards .stat-card { background: var(--accent-soft); border-color: transparent; }
 .streak-cards .stat-card strong { font-size: 28px; color: var(--text); }
 .stat-card .streak-label { font-size: 11px; color: var(--muted); }

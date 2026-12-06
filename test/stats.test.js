@@ -1,7 +1,7 @@
 process.env.TZ = 'America/Denver';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeStats, suggestRules, applySuggestion } from '../src/planner/stats.js';
+import { computeStats, suggestRules, applySuggestion, earlyStats } from '../src/planner/stats.js';
 import { estimate } from '../src/planner/estimate.js';
 import { validateLog } from '../src/storage/schema.js';
 import { DEFAULT_SETTINGS as S } from '../src/storage/defaults.js';
@@ -82,4 +82,30 @@ test('log validation', () => {
   assert.equal(validateLog({ minutes: 30 }), null); // no finish day
   assert.equal(validateLog({ finishedOn: '2026-10-01' }), null); // nothing logged
   assert.deepEqual(validateLog({ difficulty: 2, finishedOn: '2026-10-01' }), { minutes: null, difficulty: 2, finishedOn: '2026-10-01' });
+});
+
+test('earlyStats: typical days early over the last 4 weeks, and the 4 before', () => {
+  const due = (d) => new Date(`${d}T23:59:00`).toISOString();
+  const done = (dueDay, doneOn, over = {}) => item({ dueAt: due(dueDay), manualDone: true, doneOn, ...over });
+  const items = [
+    done('2026-12-04', '2026-12-01'), // 3 early
+    done('2026-12-03', '2026-12-02'), // 1
+    done('2026-12-02', '2026-12-02'), // 0
+    done('2026-11-30', '2026-12-01'), // 1 late
+    done('2026-12-20', '2026-11-20'), // 30 early: the median doesn't care
+    done('2026-12-04', '2026-12-01', { title: 'Midterm Exam' }), // exams don't count
+    done('2026-12-04', '2026-12-01', { title: 'Extra credit' }),
+    done('2026-12-04', '2026-12-01', { task: true }),
+    done('2026-12-04', '2026-12-01', { nonSubmittable: true }),
+    done('2026-11-01', '2026-10-30'), // the window before: 2
+    done('2026-10-01', '2026-09-30'), // too old
+    item({ dueAt: due('2026-12-04') }), // not done
+    item({ dueAt: due('2026-12-04'), canvasDone: true, submittedAt: '2026-12-02T18:00:00Z' }), // Canvas: 2
+  ];
+  const s = earlyStats({ items, settings: S, now: new Date('2026-12-05T12:00:00') });
+  assert.equal(s.count, 6);
+  assert.equal(s.typical, 1.5); // -1, 0, 1, 2, 3, 30
+  assert.equal(s.earlyShare, 4 / 6);
+  assert.deepEqual(s.prev, { count: 1, typical: 2 });
+  assert.deepEqual(earlyStats({ items: [], settings: S, now: '2026-12-05' }), { count: 0, typical: null, earlyShare: null, prev: { count: 0, typical: null } });
 });

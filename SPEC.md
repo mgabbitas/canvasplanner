@@ -50,6 +50,13 @@ worth 5% or more show a "N% of grade" chip; Catch up is ordered by share (larges
 first), Up next stays today's own work. Class scores show in the sidebar only after
 **Show grades** (setting `showGrades`, off by default).
 
+How early you finish (1.8, decided 2026-12-05; `earlyStats` in `src/planner/stats.js`):
+on Stats under the streaks, the median days between the day you finished each Canvas
+item (`doneDay`) and its due day, over the last 4 weeks by finish day, with the 4 weeks
+before as a trend ("up from 0.5 days early"), and the share done a day or more early.
+Exams, extra credit, your tasks, non-submittable items and hidden or dismissed ones
+don't count. Hidden under 3 items.
+
 Grade stats (1.8, decided 2026-12-05; `src/planner/gradestats.js`). Sync keeps each
 assignment's `submission.score`, `graded_at` and `excused`. A score in `pending_review`
 (a quiz still being graded by hand) counts as not graded yet, and 0-point items with a

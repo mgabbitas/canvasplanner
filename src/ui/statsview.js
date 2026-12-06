@@ -1,5 +1,5 @@
 // Stats view (#stats): how long things actually take, from logged times.
-import { computeStats, suggestRules } from '../planner/stats.js';
+import { computeStats, suggestRules, earlyStats, MIN_EARLY_ITEMS, EARLY_WINDOW_DAYS } from '../planner/stats.js';
 import { el, WEEKDAYS, TYPE_LABELS, minutesLabel, dayLabel } from './dom.js';
 import { courseColor } from './theme.js';
 import { streaks, plural } from './app.js';
@@ -80,6 +80,23 @@ function statTable(rows, { nameOf, colorOf, header }) {
 /**
  * ctx: { state, saveState, courseName(id), finishDay(item), openLog(item) }
  */
+// "1.5 days early, typically" (or late, or on the due day), and the trend against the
+// four weeks before.
+function earlyCards(e, card) {
+  if (e.count < MIN_EARLY_ITEMS) return null;
+  const days = (n) => `${Number.isInteger(n) ? n : n.toFixed(1)} ${Math.abs(n) === 1 ? 'day' : 'days'}`;
+  const [value, label] = e.typical < 0 ? [days(-e.typical), 'late, typically'] : [days(e.typical), 'early, typically'];
+  let trend = `last ${EARLY_WINDOW_DAYS / 7} weeks`;
+  if (e.prev.count >= MIN_EARLY_ITEMS) {
+    const was = e.prev.typical;
+    trend = was === e.typical ? 'same as the 4 weeks before'
+      : `${e.typical > was ? 'up' : 'down'} from ${was === 0 ? 'the due day' : was > 0 ? `${days(was)} early` : `${days(-was)} late`}`;
+  }
+  return el('div', { className: 'stat-cards early-cards' },
+    card(value, label, trend),
+    card(pct(e.earlyShare), 'done a day or more early', `${plural(e.count, 'item')}, last ${EARLY_WINDOW_DAYS / 7} weeks`));
+}
+
 export function renderStats(ctx) {
   const { state } = ctx;
   const stats = computeStats({ items: state.items, settings: state.settings });
@@ -139,7 +156,7 @@ export function renderStats(ctx) {
       el('span', { className: 'sdot miss' }), ' missed ', el('span', { className: 'sdot none' }), ' nothing planned'));
 
   return [
-    section('Overview', streakCards, streakHelp, summary),
+    section('Overview', streakCards, earlyCards(earlyStats({ items: state.items, settings: state.settings, now: Date.now() }), card), streakHelp, summary),
     renderGrades(),
     section('By class', statTable(stats.byCourse, { nameOf: ctx.courseName, colorOf, header: 'Class' }),
       suggestions.length

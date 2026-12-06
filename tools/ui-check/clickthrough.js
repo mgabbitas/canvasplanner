@@ -19,6 +19,9 @@ async function runEmpty() {
     check('example: classes and note show', !!document.querySelector('[data-key="demo-note"]') && $$('.legend li').length === 5, `${$$('.legend li').length} classes`);
     check('example: sidebar says so', /Example semester/.test(document.querySelector('.side-sync')?.textContent ?? '') && !document.querySelector('[data-key="sync"]'));
     check('example: no school saved', window.__store.demo === true && !window.__store.canvas?.host);
+    await go('#stats');
+    check('example: how early you finish', /early, typically/.test(document.querySelector('.early-cards')?.textContent ?? ''), document.querySelector('.early-cards')?.textContent);
+    await go('#');
     document.querySelector('[data-key="demo-leave"]').click();
     await waitFor('.welcome');
     await wait(100);

@@ -30,7 +30,8 @@ Wednesday instead of piling up on Saturday.
   everything by the target day, and days in a row you finished everything planned.
   Click them to see your best streaks and which recent weeks and days counted.
 - **Learns your pace.** When you check something off you can log how long it took. The
-  Stats page shows your real averages and suggests better time estimates.
+  Stats page shows your real averages, suggests better time estimates, and how many days
+  before the due date you typically finish.
 - **Shows your grades over time.** With **Show grades** on, Stats has a chart of each
   class grade over the semester and tells you what you need on the rest ("84% on the
   20 assignments left") to finish where you want.

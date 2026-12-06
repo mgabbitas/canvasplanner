@@ -82,10 +82,12 @@ export function sampleState(now, { forShots = false } = {}) {
     const weekStart = planningWeek(date, { weekStartDay: 1, targetDay: 3 }).start;
     const early = weekStart === monday && date >= today && pastTarget;
     const done = date < today || early;
-    const tuesday = addDays(weekStart, 1);
+    // Earlier in the term, Wednesday (still the target day): finishing earlier lately
+    // shows as a trend on Stats.
+    const by = addDays(weekStart, weekStart >= addDays(monday, -21) ? 1 : 2);
     const submittedOn = early && !pastTarget
       ? (addDays(today, -1) >= monday ? addDays(today, -1) : today)
-      : (date < tuesday ? date : tuesday);
+      : (date < by ? date : by);
     const submitted = done ? at(submittedOn, early && submittedOn === today ? 8 : 18, 30) : null;
     const share = bigScore ?? (0.8 + rand(id + 7) * 0.2); // (bigScore null for weekly work)
     const graded = done && date < addDays(today, -2);

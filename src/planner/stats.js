@@ -1,5 +1,6 @@
 // Stats from logged times, and estimate-rule suggestions. Pure.
-import { weekday } from './dates.js';
+import { addDays, daysBetween, toLocalDate, weekday } from './dates.js';
+import { doneDay, isExam, isOptional } from './plan.js';
 import { estimate } from './estimate.js';
 
 export const MIN_LOGS_FOR_SUGGESTION = 3;
@@ -133,4 +134,47 @@ export function applySuggestion(rules, s) {
   const rest = rules.filter((r) => ruleKey(r) !== ruleKey(rule));
   const at = rest.findIndex((r) => specificity(r) < specificity(rule));
   return at === -1 ? [...rest, rule] : [...rest.slice(0, at), rule, ...rest.slice(at)];
+}
+
+// How early you finish (decided 2026-12-05): the headline of a planner built for that.
+export const EARLY_WINDOW_DAYS = 28;
+export const MIN_EARLY_ITEMS = 3;
+
+const median = (nums) => {
+  if (!nums.length) return null;
+  const s = [...nums].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+
+/**
+ * Days between the day you finished each Canvas item and its due day, over the last
+ * EARLY_WINDOW_DAYS (by finish day) and the window before it, for a trend. Exams (taken
+ * when scheduled), extra credit, your own tasks, items Canvas can't take a submission
+ * for, and hidden or dismissed ones don't count. Typical = the median, so one thing
+ * done a month ahead doesn't swing it.
+ * @returns {{ count, typical, earlyShare, prev: { count, typical } } }
+ */
+export function earlyStats({ items, settings, now }) {
+  const today = toLocalDate(now);
+  const from = addDays(today, -EARLY_WINDOW_DAYS + 1);
+  const prevFrom = addDays(from, -EARLY_WINDOW_DAYS);
+  const all = Array.isArray(items) ? items : Object.values(items ?? {});
+  const cur = [];
+  const prev = [];
+  for (const i of all) {
+    if (!i.dueAt || i.task || i.hidden || i.dismissed || i.nonSubmittable) continue;
+    if (settings.courses?.[i.courseId]?.include === false || isExam(i) || isOptional(i)) continue;
+    const done = doneDay(i);
+    if (!done || done > today) continue;
+    const early = daysBetween(done, toLocalDate(i.dueAt));
+    if (done >= from) cur.push(early);
+    else if (done >= prevFrom) prev.push(early);
+  }
+  return {
+    count: cur.length,
+    typical: median(cur),
+    earlyShare: cur.length ? cur.filter((d) => d >= 1).length / cur.length : null,
+    prev: { count: prev.length, typical: median(prev) },
+  };
 }
