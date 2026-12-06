@@ -1,12 +1,12 @@
 # Planner for Canvas
 
-A Firefox add-on (Chrome version coming) that turns your Canvas assignments into a weekly plan. Instead of
+A Firefox and Chrome extension that turns your Canvas assignments into a weekly plan. Instead of
 working to the official due dates, every assignment gets an earlier target day, and
 the week's work is spread across the time you actually have each day, so it's done by
 Wednesday instead of piling up on Saturday.
 
-> Works in Firefox with any school's Canvas at an `instructure.com` address (like
-> `yourschool.instructure.com`).
+> Works in Firefox and Chrome with any school's Canvas at an `instructure.com` address
+> (like `yourschool.instructure.com`).
 
 ## What it does
 
@@ -43,20 +43,19 @@ Planner for Canvas is an independent project, not made by or affiliated with Ins
 
 ## Install
 
-1. **Download** [canvas-planner.xpi](https://github.com/mgabbitas/canvasplanner/releases/latest/download/canvas-planner.xpi)
-   (the latest version, signed by Mozilla).
-2. **Drag the downloaded file onto any Firefox window** and click **Add** when Firefox
-   asks. (Or open `about:addons`, click the ⚙ gear, choose **Install Add-on From
-   File…**, and pick the file.)
-3. **Open Canvas** in a tab and log in. The planner picks up your school from there and
+1. **Add it to your browser:** [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/planner-for-canvas/) or the
+   [Chrome Web Store](https://chromewebstore.google.com/detail/planner-for-canvas/fmcaoocclnfmadbecebgjhhgmnbiahho). Both keep it up to date.
+2. **Open Canvas** in a tab and log in. The planner picks up your school from there and
    pulls in your assignments. (Or open a new tab and type your school's Canvas address.)
 
 The planner also becomes your **new tab page**, so it's one Ctrl+T away. The toolbar
 button shows how many items are left today; click it to check things off without
 opening the planner.
 
-**Updating:** download the newest file from the same link and install it the same
-way. Your settings and history are kept.
+**Without the store (Firefox):** download
+[canvas-planner.xpi](https://github.com/mgabbitas/canvasplanner/releases/latest/download/canvas-planner.xpi)
+(signed by Mozilla) and drag it onto a Firefox window. To update, do the same with the
+newest file; your settings and history are kept.
 
 ## Using it
 
@@ -127,7 +126,8 @@ Requirements and design decisions are in [SPEC.md](SPEC.md). MIT licensed (see
 
 ## Planned
 
-- Chrome Web Store listing (the code already runs in Chrome).
+- Readings from your Canvas modules.
+- Firefox for Android, for students who plan on their phones.
 - Later: a grading view for TAs.
 
 ## Changelog
