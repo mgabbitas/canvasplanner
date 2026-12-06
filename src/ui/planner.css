@@ -340,8 +340,8 @@ ol.fc li.over .fc-bar > div { background: var(--heavy); opacity: 1; }
 .sgrid-wrap { position: relative; margin: 10px 0 4px; }
 .sgrid-wrap .seg { margin: 0 0 8px; }
 .sgrid-scroll { overflow-x: auto; padding: 2px; }
-.sgrid { --cell: 14px; display: grid; grid-template-rows: auto repeat(7, var(--cell)); grid-auto-flow: column; grid-auto-columns: var(--cell); gap: 3px; width: max-content; font-size: 10px; color: var(--muted); }
-.sgrid .sg-wd { width: 2.6em; line-height: var(--cell); }
+.sgrid { --cell: 14px; display: grid; grid-template-columns: 2.8em; grid-template-rows: auto repeat(7, var(--cell)); grid-auto-flow: column; grid-auto-columns: var(--cell); gap: 3px; width: max-content; font-size: 10px; color: var(--muted); }
+.sgrid .sg-wd { line-height: var(--cell); }
 .sgrid .sg-m { white-space: nowrap; overflow: visible; line-height: 1.4; height: 1.4em; }
 .sg-c { display: block; width: var(--cell); height: var(--cell); border-radius: 3px; background: var(--surface-2); }
 .sgrid .sg-c.out { visibility: hidden; }

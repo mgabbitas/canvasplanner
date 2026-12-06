@@ -119,7 +119,7 @@ npm run check:ui   # click through the page in headless Firefox (needs local tes
 npm start          # open a dev Firefox profile, then Load Temporary Add-on → manifest.json
                    # Chrome: chrome://extensions → Developer mode → Load unpacked → this folder
 npm run build      # package for the stores (web-ext-artifacts/)
-npm run shots:store  # store screenshots from made-up classes (web-ext-artifacts/store/)
+npm run shots:store  # store screenshots of the example semester (web-ext-artifacts/store/)
 ```
 
 Requirements and design decisions are in [SPEC.md](SPEC.md). MIT licensed (see
