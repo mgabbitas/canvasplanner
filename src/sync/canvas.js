@@ -57,7 +57,7 @@ export async function getAll(path, deps) {
     const res = await fetchWithBackoff(url, deps);
     if (res.status === 401 || res.status === 403) throw new AuthError(`HTTP ${res.status}`);
     if (res.status >= 500) throw new Error(`Canvas is having trouble (HTTP ${res.status}). Try again later.`);
-    if (!res.ok) throw new Error(`Canvas returned HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`Canvas sent back an error (${res.status}). Try syncing again later.`);
     const text = await res.text();
     let data;
     try {

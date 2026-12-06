@@ -276,7 +276,8 @@ async function run() {
   await go('#next');
   check('next: get-ahead bar above the days, not in the side panel', !!document.querySelector('#days .pullbar') && !document.querySelector('#rail .pullbar'));
   check('next: day tabs', $$('.day-tab').length >= 2);
-  check('next: pull buttons', $$('[data-key^="pull-"]').length > 0);
+  const pullLocked = !document.querySelector('.pullbar [data-key="pull-day"]'); // the bar says why instead
+  check('next: Pull on rows only when pulling is open', pullLocked ? $$('[data-key^="pull-"]:not([data-key^="pull-day"]):not([data-key^="pull-size"])').length === 0 : $$('[data-key^="pull-"]').length > 0);
   // Exams card (depends on today's date, so only when the fixture has one that week).
   document.querySelector('[data-key="daytab-week"]')?.click(); await wait(150);
   const examBtn = document.querySelector('.day [data-key^="exam-"]');

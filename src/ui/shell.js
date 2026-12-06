@@ -37,6 +37,9 @@ export function syncProgress() {
 
 app.drawProgress = syncProgress;
 
+/** An error message without HTTP status codes, which mean nothing to students. */
+const plainError = (msg) => msg.replace(/\s*\(?HTTP \d+\)?/g, '');
+
 export function renderSidebar() {
   const v = view();
   const meta = app.state.meta;
@@ -46,7 +49,7 @@ export function renderSidebar() {
     : app.syncing
     ? syncProgress()
     : error
-      ? el('span', { className: 'error' }, error, isLoginError(error) ? [' ', loginLink()] : null,
+      ? el('span', { className: 'error' }, plainError(error), isLoginError(error) ? [' ', loginLink()] : null,
         error === ACCESS_MESSAGE ? [' ', allowButton()] : null)
       : el('span', {}, meta.lastSyncAt ? `Synced ${timeAgo(meta.lastSyncAt)}` : 'Never synced');
 
@@ -147,7 +150,7 @@ const loginHelp = () => el('div', {},
       ? el('li', {}, `If you changed Firefox privacy settings to block cookies, add ${host()} as an exception: Settings → Privacy & Security → Cookies and Site Data → Manage Exceptions → Allow.`)
       : el('li', {}, `If you changed Chrome's cookie settings, allow ${host()}: Settings → Privacy and security → Third-party cookies → Sites allowed to use third-party cookies → Add.`),
     el('li', {}, `Check that ${host()} is the address you use for Canvas (Settings → General → School).`),
-    el('li', {}, 'Still stuck? Send a screenshot of the message above to whoever gave you the add-on.'),
+    el('li', {}, 'Still stuck? Settings → General → Report a problem.'),
   ),
 );
 
@@ -166,11 +169,14 @@ export function renderWelcome() {
       el('p', { className: 'hint' }, 'The planner is also your new tab page. You can turn that off in Settings → General.'));
   }
   return el('section', { className: 'panel welcome' },
-    el('h2', {}, app.syncing ? 'Getting your assignments from Canvas…' : 'Welcome to Planner for Canvas'),
+    el('h2', {}, app.syncing ? 'Getting your assignments from Canvas…'
+      : isLoginError(error) ? "Canvas didn't recognize your login"
+        : error === ACCESS_MESSAGE ? 'Allow access to Canvas' : 'Welcome to Planner for Canvas'),
     app.syncing
       ? el('div', {}, syncProgress(), el('p', { className: 'hint' }, 'This takes a few seconds the first time.'))
       : el('div', {},
-        error ? el('p', { className: 'warn-text' }, error) : null,
+        // The title says it for a login or access problem; other errors in plain words (no HTTP codes).
+        error && !isLoginError(error) && error !== ACCESS_MESSAGE ? el('p', { className: 'warn-text' }, plainError(error)) : null,
         error === ACCESS_MESSAGE
           ? el('p', {}, `${BROWSER} needs your OK before the add-on can read your assignments from ${host()}.`)
           : isLoginError(error)

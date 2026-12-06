@@ -188,10 +188,6 @@ a.streaks .streak { cursor: pointer; }
 .streak:not(.zero) .icon { color: var(--flame); }
 .streak.lit .icon { fill: var(--flame); }
 .streak.zero strong { color: var(--muted); }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--surface); }
-.seg button { border: none; border-radius: 0; padding: 5px 12px; background: transparent; color: var(--muted); }
-.seg button + button { border-left: 1px solid var(--border); }
-.seg button.on { background: var(--accent); color: var(--on-accent); }
 .target { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 14px; }
 .target button { padding: 2px 9px; }
 
@@ -328,7 +324,7 @@ ol.fc li.over .fc-bar > div { background: var(--heavy); opacity: 1; }
 .fc-n { min-height: 1.3em; color: var(--text); font-weight: 600; }
 
 /* 14 days / Semester switch, and the Semester view (2026-12-05) */
-.seg { display: inline-flex; margin: 0 0 10px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg { display: inline-flex; justify-self: start; margin: 0 0 10px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
 .seg button { border: 0; border-radius: 0; padding: 3px 12px; font-size: 13px; background: transparent; color: var(--muted); }
 .seg button + button { border-left: 1px solid var(--border); }
 .seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); font-weight: 600; }
@@ -386,18 +382,22 @@ nav.subtabs .tab.active { background: var(--accent-soft); color: var(--accent); 
 .settings h2 + .field, .settings .intro + .field, .settings h2 + .check, .settings .intro + .check { border-top: none; }
 .settings .field > span:first-child { font-weight: 500; }
 .settings .field small, .settings .check small { grid-column: 2; color: var(--muted); font-size: 13px; padding: 0; }
-.settings .check { grid-template-columns: 210px auto 1fr; }
-.settings .check input { grid-column: 1; justify-self: start; }
-.settings .check > span { grid-column: 2 / 4; }
-.settings .check small { grid-column: 2 / 4; }
+/* A checkbox sits right before its words, in the controls column. */
+.settings .check { grid-template-columns: 210px auto minmax(0, 1fr); column-gap: 10px; }
+.settings .check input { grid-column: 2; justify-self: start; margin: 0; }
+.settings .check > span { grid-column: 3; }
+.settings .check small { grid-column: 3; }
 /* Fields placed side by side in a row keep a compact stacked layout. */
 .settings .row { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: flex-end; margin: 10px 0; }
 .settings .row .field { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 0; border: none; font-size: 13px; }
 .settings .label { margin: 16px 0 6px; font-size: 14px; font-weight: 500; }
 .settings input[type=number] { width: 84px; }
 @media (max-width: 640px) {
-  .settings .field, .settings .check { grid-template-columns: 1fr; }
-  .settings .field small, .settings .check small, .settings .check > span { grid-column: 1; }
+  .settings .field { grid-template-columns: 1fr; }
+  .settings .field small { grid-column: 1; }
+  .settings .check { grid-template-columns: auto minmax(0, 1fr); }
+  .settings .check input { grid-column: 1; }
+  .settings .check > span, .settings .check small { grid-column: 2; }
 }
 .grid7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .grid7 .mini { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 13px; }
@@ -507,6 +507,8 @@ details.stat-help .hint { margin: 6px 0 0; }
 .stat-table tbody th { font-weight: 600; }
 .stat-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .stat-table .share-col { width: 34%; }
+/* Phones: the table keeps class, logged, average and vs estimate. */
+@media (max-width: 560px) { .stat-table .share-col, .stat-table .diff-col { display: none; } }
 .share { display: grid; grid-template-columns: minmax(60px, 1fr) auto; gap: 10px; align-items: center; }
 .share-bar { height: 8px; display: block; }
 .share-bar > span { display: block; height: 100%; min-width: 4px; border-radius: 0 4px 4px 0; background: var(--course, var(--accent)); }
@@ -848,7 +850,7 @@ dialog.task-dialog::backdrop { background: rgba(10, 14, 20, 0.45); }
 .gcard { border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
 .ghead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .ghead .name-cell { flex: 1 1 auto; min-width: 0; font-weight: 600; }
-.ghead .gname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ghead .gname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gscore { flex: none; }
 .gscore { font-size: 20px; font-variant-numeric: tabular-nums; }
 .gchart { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 88px auto; column-gap: 8px; }

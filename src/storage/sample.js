@@ -62,9 +62,16 @@ const rand = (n) => {
 export function sampleState(now, { forShots = false } = {}) {
   const today = toLocalDate(now);
   const monday = planningWeek(today, { weekStartDay: 1, targetDay: 3 }).start;
-  const week1 = addDays(monday, -WEEKS_DONE * 7);
+  // The term's weeks, skipping the Christmas and New Year weeks (nothing due over the
+  // holidays), except this week, which is always week 6.
+  const holiday = (start) => [0, 1, 2, 3, 4, 5, 6].some((k) => /-(12-25|01-01)$/.test(addDays(start, k)));
+  const weeks = [monday];
+  for (let w = monday; weeks.length <= WEEKS_DONE;) { w = addDays(w, -7); if (!holiday(w)) weeks.unshift(w); }
+  for (let w = monday; weeks.length < TERM_WEEKS;) { w = addDays(w, 7); if (!holiday(w)) weeks.push(w); }
+  const weekStart = (w) => weeks[w - 1]; // term week (1 = first) -> its Monday
+  const week1 = weeks[0];
   const termStart = week1;
-  const termEnd = addDays(week1, TERM_WEEKS * 7 - 1);
+  const termEnd = addDays(weeks.at(-1), 6);
   const at = (date, h, m) => {
     const [y, mo, d] = date.split('-').map(Number);
     return new Date(y, mo - 1, d, h, m).toISOString();
@@ -101,10 +108,10 @@ export function sampleState(now, { forShots = false } = {}) {
     });
   };
   for (let w = 1; w <= TERM_WEEKS; w++) {
-    const start = addDays(week1, (w - 1) * 7);
+    const start = weekStart(w);
     for (const [c, title, type, day, pts, group] of WEEKLY) add(c, title.replace('N', String(w)), type, addDays(start, day), pts, group);
   }
-  for (const [c, title, type, w, day, pts, group] of BIG) add(c, title, type, addDays(week1, (w - 1) * 7 + day), pts, group, c === 9101 ? 0.84 : 0.9);
+  for (const [c, title, type, w, day, pts, group] of BIG) add(c, title, type, addDays(weekStart(w), day), pts, group, c === 9101 ? 0.84 : 0.9);
 
   let items = {};
   const courses = {};

@@ -288,10 +288,13 @@ export function itemRow(entry, kind = 'plan', { upNext = false, showCourse = tru
 
   const pull = app.thisWeekPlan?.pull;
   const actions = [];
-  if (kind === 'plan' && entry.pulledIn) {
+  // Not during a new install's tour: it doesn't explain pulling yet.
+  if (kind === 'plan' && entry.pulledIn && !app.state.demoIntro) {
     actions.push(el('button', { onclick: () => updateItem(item.id, { pulledIn: false }), title: 'Move back to its own week', 'data-key': `back-${item.id}` }, 'Send back'));
   }
-  if (kind === 'next' && !entry.inClass) {
+  // While this week's own work isn't done, the Get ahead bar says why once; no greyed
+  // Pull on every row.
+  if (kind === 'next' && !entry.inClass && pull?.blockedReason !== 'week') {
     const ok = pull && canPullItem(pull, entry.minutes);
     actions.push(el('button', {
       disabled: !ok, 'data-key': `pull-${item.id}`,

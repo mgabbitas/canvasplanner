@@ -12,6 +12,11 @@ async function run() {
   check('popup lists today', rows.length > 0, `${rows.length} items`);
   check('popup count', /\d+ left/.test(document.querySelector('[data-key="popup-count"]')?.textContent ?? ''),
     document.querySelector('[data-key="popup-count"]')?.textContent);
+  check('popup: today\'s work first, overdue after it',
+    !/overdue/.test(rows[0]?.querySelector('.popup-sub')?.textContent ?? '') || rows.every((r) => /overdue/.test(r.textContent)),
+    rows[0]?.querySelector('.popup-sub')?.textContent);
+  const catchUp = document.querySelector('[data-key="popup-catchup"]');
+  check('popup: a long Catch up list is one line', !catchUp || (/\d+ overdue to catch up/.test(catchUp.textContent) && rows.length <= 40), catchUp?.textContent ?? 'none');
   check('popup items colored by class', rows.every((r) => r.style.getPropertyValue('--course')));
   check('popup due labels', rows.every((r) => /due|overdue/.test(r.querySelector('.popup-sub')?.textContent ?? '')),
     rows[0]?.querySelector('.popup-sub')?.textContent);

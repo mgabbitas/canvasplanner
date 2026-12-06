@@ -10,8 +10,8 @@ const STEPS = [
   ['.day .item input[type=checkbox]', 'Check it off', 'When you finish something, check it. You can log how long it took; Stats learns your pace from that.'],
   ['.day .item-menu summary', 'The ⋮ menu', 'Move an item to another day, pin it to its due day, split it across days, or dismiss it.'],
   ['.subtitle-row .target', 'Finish by', 'The day you aim to have the week\'s work done. − and + give you a day less or more.'],
-  ['[data-key="nav-next"]', 'Next week', 'See what\'s coming. When this week is done, pull work forward from there.'],
-  ['.panel.forecast', 'What\'s due', 'How much is due each day for the next two weeks, so nothing sneaks up on you.'],
+  ['[data-key="nav-next"]', 'Next week', 'Next week\'s plan, ahead of time. Once this week\'s work is done, the Get ahead bar there pulls some of it into this week.'],
+  ['.panel.forecast', 'Coming up', 'What\'s due each day for the next two weeks; orange days have more than your hours. Switch to Semester to see the whole term and every exam.'],
   ['[data-key="add-task"]', 'Your own tasks', 'Add things Canvas doesn\'t track, like studying for a midterm, to any class.'],
   ['.side-sync', 'Sync', 'Pulls your assignments from Canvas. It also happens on its own when you visit Canvas.'],
   ['[data-key="nav-settings"]', 'Settings', 'Your hours each day, how long things take, and themes. You can replay this tour from Settings → General.'],
@@ -38,7 +38,8 @@ function markToured() {
 }
 
 export function startTour() {
-  const steps = STEPS.filter(([sel]) => visible(document.querySelector(sel)));
+  // The example semester has no Sync button (the welcome card explains syncing).
+  const steps = STEPS.filter(([sel]) => visible(document.querySelector(sel)) && !(app.state.demo && sel === '.side-sync'));
   if (!steps.length) return markToured();
   let i = 0;
   const spot = el('div', { className: 'tour-spot' });

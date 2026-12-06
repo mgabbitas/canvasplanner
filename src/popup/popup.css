@@ -17,3 +17,5 @@ a.popup-title:hover { color: var(--accent); text-decoration: underline; }
 .popup-empty { margin: 10px 0 14px; color: var(--muted); }
 .popup-open { width: 100%; justify-content: center; }
 .popup-late { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); font-size: 13px; }
+.popup-sub-head { margin: 4px 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.popup-catchup { display: block; margin: 0 0 12px; font-size: 13px; }

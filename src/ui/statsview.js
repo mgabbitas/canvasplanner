@@ -56,7 +56,7 @@ function statTable(rows, { nameOf, colorOf, header }) {
       el('th', { scope: 'col', className: 'num' }, 'Logged'),
       el('th', { scope: 'col', className: 'num' }, 'Average'),
       el('th', { scope: 'col' }, 'vs estimate'),
-      el('th', { scope: 'col', className: 'num' }, 'Difficulty'),
+      el('th', { scope: 'col', className: 'num diff-col' }, 'Difficulty'),
     )),
     el('tbody', {}, rows.map((r) => {
       const color = colorOf?.(r.key);
@@ -71,7 +71,7 @@ function statTable(rows, { nameOf, colorOf, header }) {
         el('td', { className: 'num' }, String(r.count)),
         el('td', { className: 'num' }, minutesLabel(r.avgMinutes)),
         el('td', { title: `Estimate ${minutesLabel(r.avgEstimate)}` }, versusEstimate(r)),
-        el('td', { className: 'num' }, diff(r.avgDifficulty)),
+        el('td', { className: 'num diff-col' }, diff(r.avgDifficulty)),
       );
     })),
   );

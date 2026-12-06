@@ -10,11 +10,13 @@ import { plan } from '../src/planner/plan.js';
 const NOW = new Date(2026, 11, 5, 10).getTime(); // Sat Dec 5
 const s = migrate(sampleState(NOW));
 
-test('example semester: week 6 of 14, exams ahead, the plan has work', () => {
+test('example semester: week 6 of 16 (14 plus the holidays), exams ahead, the plan has work', () => {
   assert.equal(s.demo, true);
   const sem = semester({ items: s.items, settings: s.settings, courses: s.courses, now: NOW });
   assert.equal(sem.weekNo, 6);
-  assert.equal(sem.weekCount, 14);
+  assert.equal(sem.weekCount, 16); // 14 weeks of classes plus the Christmas and New Year weeks
+  const holidays = Object.values(s.items).filter((i) => i.dueAt && new Date(i.dueAt) >= new Date(2026, 11, 21) && new Date(i.dueAt) < new Date(2027, 0, 4));
+  assert.equal(holidays.length, 0); // nothing due over the holidays
   assert.equal(sem.weeks.flatMap((w) => w.exams).length, 6); // two are already past
   const p = plan({ items: s.items, settings: s.settings, now: NOW });
   assert.ok(p.days.length > 0);

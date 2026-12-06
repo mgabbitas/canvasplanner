@@ -10,6 +10,11 @@ import { app, plural } from './app.js';
 // What's new, by feature version ("1.2" covers 1.2.0, 1.2.1, …). Shown once after
 // updating into that version, so bug-fix releases don't hide it.
 export const WHATS_NEW = {
+  '1.8': [
+    'Coming up has a Semester view: the whole term as a grid, colored by exams or by workload. Click a day this week or next to open it.',
+    'Stats shows how early you finish, and with Show grades, a chart for each class and what you need on the rest.',
+    'Show someone the planner with made-up classes: Settings → General → Show example semester. Pulling ahead is one Get ahead bar on Next week.',
+  ],
   '1.7': [
     'Your settings follow you to your other computers through your browser\'s sync (Settings → General).',
     'Open an assignment from the planner, and Log time starts with how long it took.',

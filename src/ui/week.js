@@ -80,7 +80,7 @@ export function renderPullBar() {
         }, `Pull ${byAmount.length}`),
       ]
       : el('span', { className: 'muted' }, pullBlockedText(pull)), // information, not a problem
-    cap ? el('span', { className: 'muted pull-used' }, `${minutesLabel(pull.pulledMinutes)} of ${minutesLabel(cap)} pulled`) : null,
+    cap && pull.pulledMinutes ? el('span', { className: 'muted pull-used' }, `${minutesLabel(pull.pulledMinutes)} of ${minutesLabel(cap)} pulled`) : null,
   );
 }
 

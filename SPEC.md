@@ -365,7 +365,9 @@ Catch up group says it).
   a class); today's most urgent homework item is marked "up next". The header shows
   today's count and minutes and the target day with -/+. Pull controls are one "Get
   ahead" bar above Next week's day tabs (decided 2026-12-05; a card in the right column
-  before), so the right column is the overview.
+  before), so the right column is the overview. While the gate is closed the bar says
+  why once and rows have no Pull button; "Xm of 3h pulled" shows only once something
+  is pulled (decided 2026-12-06).
 - App shell (decided 2026-10-04): left sidebar with navigation, a class color key and
   sync status (collapses behind a menu button under 820px); main column with header
   and today's count; right column on wide
@@ -582,7 +584,9 @@ Two releases. **Next update:** M7–M9. **The one after:** M10–M12. Then Chrom
     General: auto-sync interval, pull gate, pull limit.
 - **M8. Toolbar button.** Minimal popup: today's items with checkboxes and a link to
   open the planner. Badge shows the count of today's remaining items. No new
-  permissions.
+  permissions. Today's own work is listed first; up to 3 overdue items follow under
+  "Catch up", more than that is one "N overdue to catch up" link to the planner
+  (decided 2026-12-06).
 - **M9. Your own tasks and splitting.** Tasks always belong to a class (no general
   tasks or separate categories, to avoid becoming a calendar app). "+ Add task" on the
   main page: class, title and time estimate required; due date and notes optional. No

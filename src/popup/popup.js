@@ -74,33 +74,51 @@ function openPlanner() {
   window.close();
 }
 
+// A few overdue items are listed under today's; a long Catch up list is one line that
+// opens the planner, so late work never buries today's (decided 2026-12-06).
+const MAX_CATCH_UP_LISTED = 3;
+
+function row(e, date) {
+  const isChecked = checked.has(e.id);
+  return el('li', { className: `popup-item${isChecked ? ' done' : ''}`, style: `--course:${courseColor(e.item.courseId, state.settings, state.courses)}` },
+    el('input', {
+      type: 'checkbox', checked: isChecked, 'aria-label': `Done: ${e.item.title}`, 'data-key': `done-${e.id}`,
+      onchange: (ev) => setDone(e, ev.target.checked),
+    }),
+    el('div', { className: 'popup-text' },
+      e.item.url
+        ? el('a', { href: e.item.url, target: '_blank', rel: 'noopener noreferrer', className: 'popup-title', onclick: (ev) => openItem(ev, e.item.id, e.item.url) }, e.item.title)
+        : el('span', { className: 'popup-title' }, e.item.title),
+      e.part ? el('span', { className: 'popup-sub' }, `Part ${e.part.n} of ${e.part.of}`) : null,
+      el('span', { className: 'popup-sub' },
+        courseName(e.item.courseId),
+        e.item.dueAt ? ` · ${dueText(e, date)}` : '',
+        ` · ${minutesLabel(e.minutes)}`)),
+  );
+}
+
 function render() {
   const { doneCount, date } = summary();
-  const left = shown.filter((e) => !checked.has(e.id) && !e.optional).length;
+  const todays = shown.filter((e) => !e.overdue);
+  const late = shown.filter((e) => e.overdue);
+  const left = todays.filter((e) => !checked.has(e.id) && !e.optional).length;
+  const lateLeft = late.filter((e) => !checked.has(e.id)).length;
   const synced = Boolean(state.meta.lastSyncAt);
+  const listLate = late.length <= MAX_CATCH_UP_LISTED;
 
   const list = shown.length
-    ? el('ul', { className: 'popup-items' }, shown.map((e) => {
-      const isChecked = checked.has(e.id);
-      return el('li', { className: `popup-item${isChecked ? ' done' : ''}`, style: `--course:${courseColor(e.item.courseId, state.settings, state.courses)}` },
-        el('input', {
-          type: 'checkbox', checked: isChecked, 'aria-label': `Done: ${e.item.title}`, 'data-key': `done-${e.id}`,
-          onchange: (ev) => setDone(e, ev.target.checked),
-        }),
-        el('div', { className: 'popup-text' },
-          e.item.url
-            ? el('a', { href: e.item.url, target: '_blank', rel: 'noopener noreferrer', className: 'popup-title', onclick: (ev) => openItem(ev, e.item.id, e.item.url) }, e.item.title)
-            : el('span', { className: 'popup-title' }, e.item.title),
-          e.part ? el('span', { className: 'popup-sub' }, `Part ${e.part.n} of ${e.part.of}`) : null,
-          el('span', { className: 'popup-sub' },
-            courseName(e.item.courseId),
-            e.item.dueAt ? ` · ${dueText(e, date)}` : '',
-            ` · ${minutesLabel(e.minutes)}`)),
-      );
-    }))
-    : el('p', { className: 'popup-empty' }, synced
+    ? [
+      todays.length ? el('ul', { className: 'popup-items' }, todays.map((e) => row(e, date))) : el('p', { className: 'popup-empty' }, 'Nothing left for today.'),
+      late.length && listLate
+        ? [el('h2', { className: 'popup-sub-head' }, 'Catch up'), el('ul', { className: 'popup-items' }, late.map((e) => row(e, date)))]
+        : null,
+      late.length && !listLate
+        ? el('button', { className: 'link popup-catchup', onclick: openPlanner, 'data-key': 'popup-catchup' }, `${lateLeft} overdue to catch up →`)
+        : null,
+    ].flat()
+    : [el('p', { className: 'popup-empty' }, synced
       ? 'Nothing left for today.'
-      : 'Open the planner and sync to see today\'s work.');
+      : 'Open the planner and sync to see today\'s work.')];
 
   // replaceChildren() would print a null as the text "null", so drop the empty slots.
   document.getElementById('popup').replaceChildren(...[
@@ -111,10 +129,9 @@ function render() {
       ? el('p', { className: 'popup-late', 'data-key': 'popup-late' }, "It's past midnight. Today's due work is as late as it'll get. Go to bed.")
       : null,
     el('p', { className: 'popup-count', 'data-key': 'popup-count' },
-      shown.length ? `${left} left` : null,
-      shown.length && doneCount ? ' · ' : null,
-      doneCount ? `${doneCount} done today` : null),
-    list,
+      [shown.length ? `${left} left today` : null, lateLeft ? `${lateLeft} to catch up` : null, doneCount ? `${doneCount} done today` : null]
+        .filter(Boolean).join(' · ')),
+    ...list,
     el('button', { className: 'primary popup-open', onclick: openPlanner, 'data-key': 'open-planner' }, 'Open planner'),
   ].filter(Boolean));
 }
