@@ -188,7 +188,7 @@ export function renderDayLayout(p, kind) {
     app.render();
     document.querySelector(`[data-key="daytab-${CSS.escape(id)}"]`)?.focus();
   };
-  const tab = (id, i, { name, date, items, load, done = 0, capacity, over, bonus = false, blocked, wontFit = 0 }) => {
+  const tab = (id, i, { name, date, items, load, done = 0, capacity, over, bonus = false, blocked }) => {
     const active = id === selected;
     const pct = (m) => (capacity ? Math.min(100, (m / capacity) * 100) : 0);
     return el('button', {
@@ -215,7 +215,6 @@ export function renderDayLayout(p, kind) {
         // A gold day: your hours, plus what you did beyond them (not "5h 40m / 4h", which reads like a mistake).
         : bonus && !over ? `${minutesLabel(capacity)} + ${minutesLabel(done - capacity)} extra`
           : `${minutesLabel(load)} / ${minutesLabel(capacity)}`),
-      wontFit ? el('span', { className: 'dt-wontfit', 'data-key': 'week-wontfit' }, `+${minutesLabel(wontFit)} won't fit`) : null,
     );
   };
   const short = (d) => dayLabel(d, { month: 'short', day: 'numeric' });
@@ -223,12 +222,11 @@ export function renderDayLayout(p, kind) {
   const weekLoad = days.reduce((s, d) => s + d.load, 0);
   const weekCap = days.reduce((s, d) => s + d.capacity, 0);
   const weekDone = days.reduce((s, d) => s + (d.doneMinutes ?? 0), 0);
-  const wontFit = p.overflowMinutes + sumMinutes(p.atRisk.filter((e) => !e.date));
   const tabs = el('div', { className: 'day-tabs', role: 'tablist', 'aria-label': 'Days' },
     tab('week', 0, {
       name: 'Week', date: `${short(days[0].date)} – ${short(days.at(-1).date)}`,
-      items: all, load: weekLoad, done: weekDone, capacity: weekCap, blocked: false, wontFit,
-      over: weekLoad > weekCap, // a single over day shows on its own tab; what won't fit is its own line
+      items: all, load: weekLoad, done: weekDone, capacity: weekCap, blocked: false,
+      over: weekLoad > weekCap, // a single over day shows on its own tab; what won't fit is in the banner (decided 2026-12-06)
     }),
     days.map((d, i) => tab(d.date, i + 1, {
       name: d.date === p.today && kind === 'plan' ? 'Today' : dayLabel(d.date, { weekday: 'short' }),

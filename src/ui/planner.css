@@ -240,7 +240,6 @@ a.title:hover { color: var(--accent); text-decoration: underline; }
 .item.closed .title { color: var(--muted); }
 .item.up-next { background: var(--accent-soft); border-radius: 8px; }
 /* Due today (real Canvas date): red title; the "due today" chip says it in words too. */
-.item.urgent .title { color: var(--bad-text); }
 .urgent-text { color: var(--bad-text); font-weight: 600; }
 .chip { font-size: 12px; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
 .chip.bad { background: var(--bad-bg); color: var(--bad-text); border-color: transparent; }
@@ -274,7 +273,6 @@ button.link.logged { text-decoration: none; color: var(--muted); }
 /* Bonus: finished more than the day's hours, nothing left. Gold, not red. */
 :is(.day.bonus .bar, .day-tab.bonus .dt-bar) > * { background: var(--gold) !important; }
 :is(.day.bonus .load, .day-tab.bonus .dt-load) { color: var(--gold-text); font-weight: 600; }
-.dt-wontfit { font-size: 12px; color: var(--muted); font-weight: 600; } /* the amber banner above flags it; amber here read like the gold "extra" */
 .nowrap { white-space: nowrap; }
 .day-tab.blocked { opacity: 0.6; }
 

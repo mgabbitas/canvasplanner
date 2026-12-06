@@ -110,9 +110,7 @@ export function renderStats(ctx) {
   const summary = o.count
     ? el('div', { className: 'stat-cards' },
       card(o.count, 'items logged'),
-      card(minutesLabel(o.totalMinutes), 'total time'),
       card(minutesLabel(o.avgMinutes), 'average per item'),
-      o.actualVsEstimate != null ? card(pct(o.actualVsEstimate), 'of estimated time') : null,
       card(diff(o.avgDifficulty), 'average difficulty'),
     )
     : el('p', { className: 'hint' }, 'No logged times yet. When you check an item off, choose "Log time" in the message at the bottom, or log finished items from the list below.');

@@ -331,15 +331,16 @@ there. For display, finished work counts at the time you logged, else its estima
 same number the header shows); scheduling still uses the estimate (step 2).
 Today's finished work alone going past the hours (on a usable day) is `bonus`: the bar and line turn gold, and a cheer says "1h 30m past your hours today".
 The header reads "Today: 9 items · 3h 5m left" ("Today: all done" when nothing's left).
-The Week tab is over only when the week's load is past its hours, and adds a grey
-"+Xh won't fit" when work has no day (the amber banner says it). A gold Today tab with
+The Week tab is over only when the week's load is past its hours; work with no day is
+said only by the banner (the tab's "+Xh won't fit" was dropped 2026-12-06). A gold Today tab with
 nothing left says "All done" and "4h + 1h 40m extra" instead of "5h 40m / 4h". The header doesn't repeat the overdue count, and its counts leave out extra credit. No overdue banner (the Catch up
 group says it); "Wednesday has passed" only while work is left. Only one of What's new
 and the theme offer shows at a time; What's new lists only the newest version. Before
 the first sync, only the welcome card shows (no streaks, today line, Finish by, Add task
 or sidebar Sync now). Class colors: red is never given out automatically (brown takes
 its slot), only if you pick it; overdue rows have no "overdue" chip or red title (the
-Catch up group says it).
+Catch up group says it). Work due today has a red "due today" chip but a normal title
+(decided 2026-12-06: red is for problems, and it's on plan).
 
 ## 7. UI (new-tab page, plain HTML/CSS/JS)
 - Header: last sync time or error, Sync now, week label, target-day control with the
