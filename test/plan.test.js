@@ -64,6 +64,14 @@ test('scenario 2: overflow appears, then Add a day resolves it', () => {
   assert.equal(max.week.canAddDay, false);
 });
 
+test('past the target day, work pulled in from next week is ahead, not behind', () => {
+  const items = [mk({ due: '2026-10-03', minutesOverride: 30 }), mk({ due: '2026-10-06', minutesOverride: 30, pulledIn: true })];
+  const p = run(items, { now: '2026-10-01 09:00' }); // Thursday, target Wednesday
+  const all = p.days.flatMap((d) => d.items);
+  assert.equal(all.find((e) => e.pulledIn).behind, false);
+  assert.equal(all.find((e) => !e.pulledIn).behind, true);
+});
+
 test('scenario 3: Wednesday passed, items flagged behind and scheduled ASAP', () => {
   const items = many(10, { due: '2026-10-03', minutesOverride: 45 });
   const p = run(items, { now: '2026-10-01 09:00' }); // Thursday

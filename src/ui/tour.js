@@ -1,6 +1,6 @@
 // The tour: a few pop-ups pointing at the real page. Loaded only when it runs.
 // Steps whose element isn't on screen (e.g. the sidebar on a narrow window) are skipped.
-import { save } from '../storage/store.js';
+import { save, endDemo, loadState } from '../storage/store.js';
 import { el } from './dom.js';
 import { app } from './app.js';
 
@@ -26,7 +26,15 @@ function visible(node) {
 function markToured() {
   app.touring = false;
   app.state.onboarding = { ...app.state.onboarding, toured: true };
-  save({ onboarding: app.state.onboarding }).catch(() => {});
+  const saved = save({ onboarding: app.state.onboarding }).catch(() => {});
+  // A new install's tour ran on the example semester: now on to your own Canvas.
+  if (app.state.demoIntro) {
+    saved.then(() => endDemo()).then(() => loadState()).then((state) => {
+      app.state = state;
+      location.hash = '';
+      app.render();
+    }).catch(() => {});
+  }
 }
 
 export function startTour() {

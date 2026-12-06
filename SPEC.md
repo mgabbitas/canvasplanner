@@ -78,8 +78,13 @@ stray click) loads five made-up classes
 built as Canvas data and put through the real sync code: 14-week term, this is week 6,
 past work done by Tuesday of its week and graded, this week's left work fits the hours
 until the target day, exams and projects ahead. Stored with `demo: true` and no school.
-The tour plays on it. The sidebar and a This week banner say "Example semester", with
-no button. Leave example semester (Settings) clears it (classes, items, history) and
+The tour plays on it. A new install (no school, never synced, not toured) starts in
+it too (`demoIntro`, decided 2026-12-05): the tour runs on the example, and when it ends
+(done or skipped) the example goes and the welcome card asks for your Canvas. Past the
+target day the example has a few of next week's smaller items pulled into today, so the
+tour has something to point at. The sidebar and a This week banner say "Example
+semester" (the intro's banner adds "Then you'll connect your own Canvas"), with no
+button. Leave example semester (Settings) clears it (classes, items, history) and
 keeps settings and onboarding; your own classes, items, progress, week changes, task
 series and school, set aside in storage (`beforeDemo`) when it started, come back.
 Choosing a school, visiting Canvas, or a school arriving from another computer through
@@ -337,7 +342,7 @@ Catch up group says it).
 ## 7. UI (new-tab page, plain HTML/CSS/JS)
 - Header: last sync time or error, Sync now, week label, target-day control with the
   add-a-day buttons, gear for settings.
-- Banners: overflow, behind plan (while work is left), at risk. Overdue work is the Catch up group (section 6).
+- Banners: overflow, behind plan (while this week's own work is left; work pulled in from next week is ahead, never behind, decided 2026-12-05), at risk. Overdue work is the Catch up group (section 6).
 - One section per day from today through the cutoff. Each shows a load bar (minutes over
   capacity) and its items: checkbox, title, course, due time, size chip (click to
   change), pin toggle. Clicking a title opens the Canvas page in a new tab with

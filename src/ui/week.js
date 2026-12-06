@@ -20,7 +20,7 @@ export function renderBanners(p) {
   const out = [];
   const target = dayLabel(p.week.cutoff, { weekday: 'long' });
   // Overdue work needs no banner: the Catch up group and the header already say it.
-  const workLeft = p.days.some((d) => required(d.items).length) || p.overflow.length || p.atRisk.length;
+  const workLeft = p.days.some((d) => required(d.items).some((e) => e.behind)) || p.overflow.length || p.atRisk.length;
   // With the "don't fit" banner below, this one only adds to the stack.
   if (p.behind && workLeft && !p.atRisk.length) {
     out.push(el('div', { className: 'banner warn' },

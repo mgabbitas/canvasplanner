@@ -401,6 +401,8 @@ export function migrate(raw) {
     demo: r.demo === true,
     // ...entered from Settings, with your own classes set aside to come back.
     demoKept: r.demo === true && isObj(r.beforeDemo),
+    // ...for a new install's tour: it ends with the tour (decided 2026-12-05).
+    demoIntro: r.demo === true && r.demoIntro === true,
     // The stamp of the last synced copy this computer took or sent (settings sync), and
     // this computer's random id there.
     settingsSyncedAt: Number.isFinite(r.settingsSyncedAt) && r.settingsSyncedAt > 0 ? r.settingsSyncedAt : null,

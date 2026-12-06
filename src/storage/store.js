@@ -98,15 +98,19 @@ const BEFORE_DEMO = 'beforeDemo';
 const OWN_DATA = ['items', 'meta', 'weekState', 'courses', 'dayLog', 'taskSeries', 'canvas'];
 
 /**
- * Load the example semester (made-up classes). From the welcome card there's nothing to
- * keep; from Settings your classes, progress and school are set aside until you leave.
+ * Load the example semester (made-up classes). For a new install's tour there's nothing
+ * to keep; from Settings your classes, progress and school are set aside until you leave.
  */
-export async function startDemo(now = Date.now()) {
+export async function startDemo(now = Date.now(), { intro = false } = {}) {
   const s = migrate(await browser.storage.local.get(null));
   if (s.demo) return;
   const own = s.canvas.host || Object.keys(s.items).length
     ? Object.fromEntries(OWN_DATA.map((k) => [k, s[k]])) : null;
-  await save({ ...sampleState(now), weekState: {}, taskSeries: {}, ...(own ? { [BEFORE_DEMO]: own } : {}) }, { fromSync: true });
+  await save({
+    ...sampleState(now), weekState: {}, taskSeries: {}, ...(own ? { [BEFORE_DEMO]: own } : {}),
+    // A new install's tour runs on it, and it ends with the tour (then the welcome card).
+    ...(intro ? { demoIntro: true } : {}),
+  }, { fromSync: true });
 }
 
 /**

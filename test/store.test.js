@@ -163,3 +163,16 @@ test('example semester from Settings: your own classes and school come back when
     assert.equal((await browser.storage.local.get(null)).beforeDemo, undefined);
   });
 });
+
+test('example semester as a new install\'s intro: marked, and leaving it leaves a blank start', async () => {
+  const { computer } = world();
+  const a = computer();
+  await on(a, async () => {
+    await startDemo(new Date(2026, 11, 5, 10).getTime(), { intro: true });
+    const s = await loadState();
+    assert.deepEqual([s.demo, s.demoIntro, s.demoKept], [true, true, false]);
+    await endDemo();
+    const after = await loadState();
+    assert.deepEqual([after.demo, after.demoIntro, Object.keys(after.items).length, after.canvas.host], [false, false, 0, null]);
+  });
+});

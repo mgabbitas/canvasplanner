@@ -3,7 +3,7 @@
 // live in app.js (state), shell.js, week.js, items.js, settings.js and statsview.js.
 import '../browser.js';
 import { plan, planNextWeek } from '../planner/plan.js';
-import { loadState, save, pullSettings } from '../storage/store.js';
+import { loadState, save, pullSettings, startDemo } from '../storage/store.js';
 import { syncSeries, syncStudyTasks } from '../planner/tasks.js';
 import { gradeShares } from '../planner/grades.js';
 import { toLocalDate } from '../planner/dates.js';
@@ -171,12 +171,24 @@ async function init() {
   app.state = await loadState();
   if (blankNewTab()) return;
   await settleOnboarding();
+  await maybeStartIntro();
   render();
   // Opened by the background script after a Canvas visit (?sync=1): always sync.
   const forced = new URLSearchParams(location.search).has('sync');
   if (forced) history.replaceState(null, '', `${location.pathname}?open=1${location.hash}`);
   if (forced) await sync();
   else await syncIfStale();
+}
+
+/**
+ * A new install (no school, never synced, not toured): the tour runs on the example
+ * semester, then the example goes and the welcome card asks for your Canvas.
+ */
+async function maybeStartIntro() {
+  const s = app.state;
+  if (s.demo || s.canvas.host || s.meta.lastSyncAt || s.meta.lastError || s.onboarding.toured !== false) return;
+  await startDemo(Date.now(), { intro: true });
+  app.state = await loadState();
 }
 
 /** Sync when the last one is older than the auto-sync interval. */

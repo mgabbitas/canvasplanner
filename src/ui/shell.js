@@ -190,7 +190,9 @@ export function renderWelcome() {
 export function renderDemoNote() {
   if (!app.state.demo) return null;
   return el('div', { className: 'banner offer', 'data-key': 'demo-note' },
-    el('span', {}, el('strong', {}, 'Example semester'), ' with made-up classes.'));
+    el('span', {}, el('strong', {}, 'Example semester'), app.state.demoIntro
+      ? ' with made-up classes, for the tour. Then you\'ll connect your own Canvas.'
+      : ' with made-up classes.'));
 }
 
 /** The two streak counters, side by side. `lit` when this week / today already counts. */

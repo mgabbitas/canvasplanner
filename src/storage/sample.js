@@ -130,6 +130,22 @@ export function sampleState(now, { forShots = false } = {}) {
     }
   }
 
+  // Past the target day the week is done, so today would be empty: like a student who's
+  // ahead, a few of next week's smaller items are already pulled into today.
+  if (pastTarget) {
+    let room = 150; // under the default 3 h pull limit
+    const nextWeek = Object.values(items)
+      .filter((i) => !i.canvasDone && i.dueAt && toLocalDate(i.dueAt) > addDays(monday, 6) && toLocalDate(i.dueAt) <= addDays(monday, 13) && !/exam/i.test(i.title))
+      .sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+    for (const i of nextWeek) {
+      const m = estimate(i, DEFAULT_SETTINGS).minutes;
+      if (m > 60 || m > room) continue;
+      i.pulledIn = true;
+      room -= m;
+      if (room < 20) break;
+    }
+  }
+
   // Class scores as Canvas would compute them (so grade stats match).
   for (const s of gradeStats(items, Object.fromEntries(Object.entries(courses).map(([id, c]) => [id, { ...c, score: 0 }])))) {
     courses[s.courseId].score = Math.round(s.current * 100) / 100;

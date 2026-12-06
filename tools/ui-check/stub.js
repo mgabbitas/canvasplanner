@@ -15,6 +15,8 @@
     : q.has('noaccess') ? "Planner for Canvas isn't allowed to read Canvas yet" : null;
   const store = failed ? { meta: { lastSyncAt: null, lastError: failed } }
     : q.has('empty') ? {} : JSON.parse(xhr.responseText);
+  // ?toured: the tour already seen (a first run straight to the welcome card, no intro).
+  if (q.has('toured')) store.onboarding = { seenVersion: '9.0.0', toured: true };
   // The page's clock: the check's fixed day (checkNow from run.mjs), or ?date=2026-10-31
   // (noon) for holiday screenshots. Both Date.now() and new Date() follow it.
   const pinTo = q.get('date') ? new Date(`${q.get('date')}T12:00:00`).getTime() : store.checkNow;

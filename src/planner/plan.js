@@ -267,7 +267,8 @@ export function plan({ items, settings, weekState = {}, now, shares = {}, lookup
   const rest = free.filter((e) => !e.optional).sort(byDueThenSizeDesc);
   const optionalRest = free.filter((e) => e.optional).sort(byDueThenSizeDesc);
 
-  for (const e of work) e.behind = behind;
+  // Work pulled in from next week is ahead, not behind, even past the target day.
+  for (const e of work) e.behind = behind && !e.pulledIn;
   // Catch up: overdue work shows on today but doesn't use today's hours, so it never
   // pushes today's own work off today. Today's bar still counts it (and can go over).
   let catchUpMinutes = 0;

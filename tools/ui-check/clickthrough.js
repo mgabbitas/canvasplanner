@@ -12,6 +12,18 @@ const fire = (node, type) => node.dispatchEvent(new Event(type, { bubbles: true 
 async function go(hash) { location.hash = hash; await wait(250); }
 
 async function runEmpty() {
+  // A new install: the tour runs on the example semester, then the welcome card.
+  {
+    await waitFor('[data-key="tour"]');
+    check('intro: tour on the example semester', window.__store.demo === true && window.__store.demoIntro === true && $$('.legend li').length === 5
+      && !!document.querySelector('[data-key="tour"]'));
+    check('intro: banner says what comes next', /connect your own Canvas/.test(document.querySelector('[data-key="demo-note"]')?.textContent ?? ''));
+    document.querySelector('[data-key="tour-skip"]').click();
+    await waitFor('.welcome');
+    await wait(100);
+    check('intro: then the welcome card, example gone', !!document.querySelector('.welcome') && !window.__store.demo && !Object.keys(window.__store.items ?? {}).length
+      && window.__store.onboarding?.toured === true);
+  }
   await waitFor('.welcome');
   {
     check('example: not on the welcome card (Settings only)', !document.querySelector('[data-key="try-demo"]'));
