@@ -42,6 +42,7 @@ Still to do:
 
 **Showcase 2026-12-09** (student showcase, students and faculty; live demo on Michael's laptop plus people installing). Release the new things first.
 - Demo/sample data, the Semester view, polish. Not Readings, the layout pass or Stats (talking points for "what's next").
+- Built 2026-12-05: example semester, Semester view + heat map, grades on Stats (chart + what you need), how early you finish. Showcase card with store QR codes: `web-ext-artifacts/showcase/showcase-card.png` (not committed). Left: design review and bug hunt fixes, then 1.8.0 Monday.
 
 **Canvas capture 2026-12-05** (`tools/fixture-explore.js` → `test/fixtures/canvas-explore.json`, a sample of every student endpoint). What it showed:
 - Term dates: yes, see Semester view.
@@ -140,6 +141,7 @@ Still to do:
   - Semester end: compare Canvas's term end with the last due date and take the later one, unless it's absurdly later (say 3+ weeks past the other, e.g. a term that ends long after finals for grading), then take the earlier one. Use the latest across all planned classes (block classes like AI 101 end early; classes with no due dates, like CSE Majors, are ignored). If there's no term date, use the last due date.
   - Before building: term dates aren't in `test/fixtures/` (the course objects there have only id, name and code), and sync doesn't ask for them. Capture a real `/api/v1/courses?include[]=term` response (read-only, no new permission) and check how BYU-I's term end compares to the last due dates (Dec 15–17 for fall 2026). Pick the "absurdly later" cutoff from that.
   - **Checked 2026-12-05** (`test/fixtures/canvas-explore.json`): Fall 2026 term runs 2026-09-12 → 2026-12-20 on every class; last due dates are Dec 15–17. They agree within days, so the rule picks the term end (Dec 20). The 3-week cutoff holds. "CSE Majors" is in a "Non-Academic" term with no dates: skip terms without an end. The term start also gives "Week 13 of 15".
+  - **Built 2026-12-05** (1.8): the switch, week rows with bars, Exams/Projects/Other chips. Plus a heat-map grid of the whole term above the weeks (Michael's idea, 2026-12-05; overrides the "no month grid" guardrail: it's a glance, not a calendar): one column per week, days colored by exam class or, with a switch, by workload; today outlined; hover shows what's due.
 
 **Grades** (WIP idea)
 
@@ -183,7 +185,7 @@ Still to do:
 
 **Stats ideas** (pick some, not all)
 
-- How early you finish: average days before the due date, overall and by class. The whole point of the planner, so probably the headline number.
+- How early you finish: average days before the due date, overall and by class. The whole point of the planner, so probably the headline number. **Overall done 2026-12-05** (1.8: typical days early over 4 weeks, trend, share done a day early). By class: later.
 - On time vs late: count/percent per class (Canvas `late` flag or submitted after due).
 - Hours per week over the semester: small bar chart, maybe with planned vs actual.
 - When you submit: time of day (late-night submissions), from `submittedAt`.
