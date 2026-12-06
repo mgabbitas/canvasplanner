@@ -17,16 +17,21 @@ export const BIG_MINUTES = 180;
 const courseIncluded = (courseId, settings) => settings.courses?.[courseId]?.include !== false;
 
 /**
- * The term's first and last day, from your planned classes: { start, end } (local
- * dates or null). Classes without term dates (e.g. a "Non-Academic" shell) don't count.
+ * This term's first and last day, from your planned classes: { start, end } (local
+ * dates or null). Only classes whose term holds `today` count: last term's classes stay
+ * in storage, and next term's may already be listed. Classes without term dates (e.g.
+ * a "Non-Academic" shell) don't count.
  */
-export function termDates(courses, settings) {
+export function termDates(courses, settings, today) {
   let start = null;
   let end = null;
   for (const [id, c] of Object.entries(courses ?? {})) {
     if (!courseIncluded(id, settings)) continue;
-    if (c?.termStart) start = start ? minDate(start, toLocalDate(c.termStart)) : toLocalDate(c.termStart);
-    if (c?.termEnd) end = end ? maxDate(end, toLocalDate(c.termEnd)) : toLocalDate(c.termEnd);
+    const s = c?.termStart ? toLocalDate(c.termStart) : null;
+    const e = c?.termEnd ? toLocalDate(c.termEnd) : null;
+    if (today && ((s && s > today) || (e && e < today))) continue;
+    if (s) start = start ? minDate(start, s) : s;
+    if (e) end = end ? maxDate(end, e) : e;
   }
   return { start, end };
 }
@@ -69,7 +74,7 @@ export function semester({ items, settings, courses = {}, weekState = {}, now })
     .filter((i) => i.dueAt && !i.hidden && courseIncluded(i.courseId, settings))
     .map((i) => toLocalDate(i.dueAt))
     .reduce((a, b) => (a && a >= b ? a : b), null);
-  const term = termDates(courses, settings);
+  const term = termDates(courses, settings, today);
   const end = maxDate(semesterEnd(term.end, lastDue, today), today);
 
   const blocked = new Set(settings.blockedWeekdays ?? []);

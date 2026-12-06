@@ -79,6 +79,9 @@ export async function pullSettings() {
       return true;
     }
     if (changes) {
+      // A real school arriving from another computer ends the example semester first,
+      // so the real sync that follows doesn't land on top of made-up classes.
+      if (changes.canvas?.host && local.demo) await endDemo();
       await save(changes, { fromSync: true });
       return true;
     }

@@ -124,3 +124,23 @@ test('example semester: starts without a school, leaving it keeps your settings 
     assert.equal(await endDemo(), false); // not showing: nothing happens
   });
 });
+
+test('example semester: a school arriving from another computer ends it first', async () => {
+  const { computer } = world();
+  const a = computer();
+  const b = computer();
+  await on(a, async () => {
+    await save({ canvas: school });
+    await save({ settings: { ...(await loadState()).settings, look: 'forest' } });
+  });
+  // B opens the example before A's copy has arrived.
+  await on(b, async () => {
+    await save({ settings: { ...(await loadState()).settings } });
+    await startDemo(new Date(2026, 11, 5, 10).getTime());
+  });
+  assert.equal(await on(b, pullSettings), true);
+  const s = await on(b, loadState);
+  assert.deepEqual([s.demo, s.canvas.host, Object.keys(s.items).length, Object.keys(s.courses).length],
+    [false, school.host, 0, 0]);
+  assert.equal(s.settings.look, 'forest');
+});

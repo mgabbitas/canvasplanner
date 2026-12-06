@@ -53,6 +53,17 @@ test('termDates: planned classes only, shells without a term skipped', () => {
   assert.deepEqual(termDates({}, settings), { start: null, end: null });
 });
 
+test('termDates: only classes whose term holds today (last and next term stay in storage)', () => {
+  const WINTER = { termStart: '2027-01-05T07:00:00Z', termEnd: '2027-04-10T06:00:00Z' };
+  const courses = { 1: { name: 'Fall class', ...FALL }, 2: { name: 'Winter class', ...WINTER } };
+  assert.deepEqual(termDates(courses, S, '2026-12-05'), { start: '2026-09-12', end: '2026-12-20' });
+  assert.deepEqual(termDates(courses, S, '2027-01-12'), { start: '2027-01-05', end: '2027-04-10' });
+  assert.deepEqual(termDates(courses, S, '2026-12-28'), { start: null, end: null }); // the break
+  const s = run([mk({ due: '2027-01-20' })], { courses, now: '2027-01-12 10:00' });
+  assert.equal(s.weekNo, 2);
+  assert.equal(s.weekCount, 14);
+});
+
 test('weeks from this one to the end of term, numbered from the term start', () => {
   const s = run([mk({ due: '2026-12-16' })]);
   assert.equal(s.end, '2026-12-20');
