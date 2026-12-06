@@ -16,19 +16,23 @@ const svg = (tag, attrs) => {
 const fmt = (p) => `${Math.round(p * 10) / 10}%`;
 const short = { month: 'short', day: 'numeric' };
 
-/** One scale for every card, so a small dip looks small next to a big climb. */
-function scale(stats) {
-  const values = stats.filter((s) => s.matches && s.history.length >= 2).flatMap((s) => s.history.map((x) => x.percent));
-  if (!values.length) return null;
+/**
+ * The chart's range for one class (decided 2026-12-06): its own low point, and 100% at
+ * the top, or 110% when it goes a little over, or its own high when extra credit takes it
+ * far past (a 165% class doesn't flatten the others).
+ */
+function scale(values) {
+  const max = Math.max(...values);
   return {
     lo: Math.max(0, Math.floor((Math.min(...values) - 2) / 5) * 5),
-    hi: Math.max(100, Math.ceil(Math.max(...values) / 5) * 5),
+    hi: max <= 100 ? 100 : max <= 110 ? 110 : Math.ceil(max / 10) * 10,
   };
 }
 
 /** Line chart of the grade after each day a grade came back. */
-function chart(s, color, { lo, hi }) {
+function chart(s, color) {
   const h = s.history;
+  const { lo, hi } = scale(h.map((x) => x.percent));
   const first = h[0].date;
   const span = Math.max(1, daysBetween(first, h.at(-1).date));
   const x = (d) => (daysBetween(first, d) / span) * 100;
@@ -76,14 +80,14 @@ function needRow(s) {
     el('label', {}, 'To finish at ', picker, ' or better, '), ' ', result);
 }
 
-function classCard(s, range) {
+function classCard(s) {
   const color = courseColor(s.courseId, app.state.settings, app.state.courses);
   return el('div', { className: 'gcard', style: `--course:${color}`, 'data-key': `grade-${s.courseId}` },
     el('div', { className: 'ghead' },
       el('span', { className: 'name-cell', title: courseName(s.courseId) }, el('span', { className: 'dot', 'aria-hidden': 'true' }), el('span', { className: 'gname' }, courseName(s.courseId))),
       el('strong', { className: 'gscore' }, fmt(s.canvas))),
     s.matches
-      ? [s.history.length >= 2 ? chart(s, color, range) : null, needRow(s)]
+      ? [s.history.length >= 2 ? chart(s, color) : null, needRow(s)]
       : el('p', { className: 'hint' }, "This class uses grading rules the planner can't see (like dropping the lowest score), so there's no chart or target for it."),
   );
 }
@@ -102,8 +106,7 @@ export function renderGrades() {
           onclick: () => saveState({ settings: { ...settings, showGrades: true } }),
         }, 'Show grades')));
   }
-  const range = scale(stats);
   return el('section', { className: 'panel stats grades', 'data-key': 'grades' }, head,
     el('p', { className: 'hint' }, 'Your grade after each graded day, and what you need on the rest.'),
-    el('div', { className: 'gcards' }, stats.map((s) => classCard(s, range))));
+    el('div', { className: 'gcards' }, stats.map(classCard)));
 }

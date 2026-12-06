@@ -68,7 +68,9 @@ submitted, else due); and a projection, final grade = A + B x your average on
 everything not graded yet, so "what you need for target T" is (T - A) / B. Targets: 95,
 90 ... 60, default the highest at or below your grade. A class whose grade differs from
 Canvas's by more than 1 point shows Canvas's score only, no chart or target. On Stats,
-behind Show grades: a card per class with Canvas's score, the line chart and the target
+behind Show grades: a card per class with Canvas's score, the line chart (its own range:
+the class's low point up to 100%, or 110% when it goes a little over, or its own high
+past that; decided 2026-12-06) and the target
 picker ("You need 84% on average on the 20 assignments left", or "You'll stay there
 even with zeros" / "Out of reach unless there's extra credit" / "Nothing left").
 
