@@ -132,6 +132,23 @@ async function run() {
   check('streak card opens Stats', document.querySelector('#header a.streaks')?.getAttribute('href') === '#stats');
   const todayKey = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
   check('today recorded for streak', Array.isArray(window.__store.dayLog?.[todayKey]?.left), JSON.stringify(window.__store.dayLog?.[todayKey]));
+  // Search: magnifier opens a box; typing replaces the page with results; Finished and
+  // descriptions; Escape closes it.
+  document.querySelector('[data-key="search-open"]')?.click(); await wait(100);
+  const searchBox = document.querySelector('[data-key="search-input"]');
+  check('search: box opens focused', !!searchBox && document.activeElement === searchBox);
+  searchBox.value = 'reading'; fire(searchBox, 'input'); await wait(200);
+  const found = $$('[data-key="search-results"] .item');
+  check('search: results by title', found.length > 0 && found.every((r) => /reading/i.test(r.querySelector('.title')?.textContent ?? '')), `${found.length}`);
+  check('search: title says Search, typing kept focus', document.querySelector('#header h1')?.textContent === 'Search' && document.activeElement?.dataset.key === 'search-input');
+  document.querySelector('[data-key="search-finished"]')?.click(); await wait(200);
+  check('search: Finished shows done rows', $$('[data-key="search-results"] .item').every((r) => r.classList.contains('done')) && !!document.querySelector('[data-key="search-finished"][aria-pressed="true"]'));
+  document.querySelector('[data-key="search-unfinished"]')?.click(); await wait(100);
+  const sb = document.querySelector('[data-key="search-input"]');
+  sb.value = 'zzqx nothing'; fire(sb, 'input'); await wait(200);
+  check('search: no match says so', /Nothing unfinished matches/.test(document.querySelector('[data-key="search-empty"]')?.textContent ?? ''));
+  document.querySelector('[data-key="search-input"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await wait(200);
+  check('search: Escape closes it', !document.querySelector('[data-key="search-input"]') && !!document.querySelector('.day-tab') && document.activeElement?.dataset.key === 'search-open');
   check('sidebar nav', $$('.nav-link').length === 6 && !!document.querySelector('[data-key="open-canvas"]'));
   check('class legend', $$('.legend li').length > 0, `${$$('.legend li').length} classes`);
   check('rail forecast', !!document.querySelector('#rail .forecast'));

@@ -186,6 +186,7 @@ if (process.argv.includes('--screenshot')) {
     ['general', 'settings/general', '1400,1000', ''], ['general-dark', 'settings/general', '1400,1000', '?mode=dark'],
     ['stats-dark', 'stats', '1400,1700', '?mode=dark'], ['welcome-dark', '', '1400,800', '?empty&toured&mode=dark'],
     ['demo', '', '1400,1000', '?demo'], ['demo-next', 'next', '1400,1000', '?demo&nogate'], ['demo-next-narrow', 'next', '700,1000', '?demo&nogate'], ['demo-semester', '', '1400,1000', '?demo&semester&mode=dark'], ['demo-stats', 'stats', '1400,1800', '?demo&grades'], ['demo-stats-dark', 'stats', '1400,1800', '?demo&grades&mode=dark'], ['demo-stats-narrow', 'stats', '700,1800', '?demo&grades'], ['intro', '', '1400,1000', '?empty'], ['semester', '', '1400,1000', '?semester'], ['semester-load', '', '1400,1000', '?semester&load'], ['demo-semester-load', '', '1400,1000', '?demo&semester&load'], ['semester-narrow', '', '700,1400', '?demo&semester'], ['semester-dark', '', '1400,1000', '?semester&mode=dark&look=ocean'], ['newtab-off', '', '1400,800', '?newtaboff'], ['newtab-off-dark', '', '1400,800', '?newtaboff&mode=dark'],
+    ['search', '', '1400,1000', '?search=reading'], ['search-dark-narrow', '', '700,1000', '?search=day&mode=dark'], ['search-open', '', '1400,600', '?search=%20'],
     ['catchup', 'catchup', '1400,1000'], ['catchup-dark', 'catchup', '1400,1000', '?mode=dark'], ['catchup-narrow', 'catchup', '700,1000']]) {
     if (only && !only.includes(name)) continue;
     const file = join(REPO, 'web-ext-artifacts', `ui-${name}.png`);

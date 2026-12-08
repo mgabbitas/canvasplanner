@@ -26,6 +26,7 @@ export const app = {
   pendingDay: null, // a day opened from the Semester grid, shown after the page switches
   navOpen: false, // sidebar open on narrow screens
   classFilter: { keyword: '', type: '', setTo: '' }, // class view filters
+  search: { open: false, q: '', finished: false, descriptions: false }, // header search (search.js)
   panelOpen: {}, // panels you opened or closed this visit, by title (kept across redraws)
   studyOpen: null, // exam id whose "how long to study?" choices are showing
   render: () => {}, // set by planner.js

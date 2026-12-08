@@ -2,6 +2,7 @@
 import { dayLabel, minutesLabel, el } from './dom.js';
 import { icon, logo, lookIcon } from './icons.js';
 import { courseColor } from './theme.js';
+import { renderSearchBox, searching } from './search.js';
 import { openTaskForm } from './taskform.js';
 import { aheadText } from './notes.js';
 import { ACCESS_MESSAGE, isLoginError } from '../sync/canvas.js';
@@ -245,8 +246,9 @@ const SPLASH = {
 export function renderHeader(p) {
   const v = view();
   const week = p.week;
-  const weekView = v === 'this' || v === 'next';
-  const title = v === 'settings' ? 'Settings' : v === 'stats' ? 'Your stats' : v === 'class' ? courseName(classId())
+  const find = searching();
+  const weekView = (v === 'this' || v === 'next') && !find;
+  const title = find ? 'Search' : v === 'settings' ? 'Settings' : v === 'stats' ? 'Your stats' : v === 'class' ? courseName(classId())
     : v === 'catchup' ? 'Catch up'
     : `Week of ${dayLabel(week.start, { month: 'long', day: 'numeric' })}`;
 
@@ -299,9 +301,11 @@ export function renderHeader(p) {
     );
   }
 
+  if (find) subtitle = null;
   return [
     el('div', { className: 'title-row' }, menuBtn, el('h1', {}, title),
-      v === 'this' && !firstRun() ? renderStreaks() : null,
+      v !== 'settings' && !firstRun() ? renderSearchBox() : null,
+      v === 'this' && !firstRun() && !app.search.open ? renderStreaks() : null,
       (weekView || v === 'class') && !firstRun() ? el('button', {
         className: 'add-task', 'data-key': 'add-task',
         onclick: () => openTaskForm({ courseId: v === 'class' ? classId() : null }),

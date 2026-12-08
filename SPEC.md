@@ -381,6 +381,13 @@ Catch up group says it). Work due today has a red "due today" chip but a normal 
   screens with the forecast, No due date and Dismissed. Theme (system/light/dark),
   six accents, and per-class colors (auto by course id, or picked); color is never the
   only cue (class name always shown).
+- Search (decided 2026-12-08): a magnifier at the right of the title row (every view
+  but Settings) opens a box. While it has text, the results replace the page (title
+  "Search"): every word must be in the title, or in the description and task notes with
+  "Search descriptions too"; case and accents ignored. Unfinished (soonest due first, no
+  due date last) or Finished (most recent first), at most 50 with the full count.
+  Dismissed items are found too (with Restore); hidden items and turned-off classes
+  aren't. Rows are the usual rows. Escape, × or going to another page closes it.
 - Views: This week, Next week, Catch up (only while there's overdue work), Stats, Settings (tabs: Schedule, Estimates, Classes,
   Sync & behavior, Appearance, Data), addressed by URL hash.
 - Class view (decided 2026-10-06, `#class/<id>`, opened from the sidebar's class list):

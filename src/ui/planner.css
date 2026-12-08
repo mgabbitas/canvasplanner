@@ -620,6 +620,20 @@ button.on-today { color: var(--good); border-color: currentColor; }
 /* ---------- 10. Your own tasks ---------- */
 .title-row .add-task { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; padding-inline: 14px; }
 .title-row .streaks + .add-task { margin-left: 0; }
+/* Search: a magnifier at the right of the title row that opens into a box. */
+.title-row .search-btn, .title-row .search-box { margin-left: auto; align-self: center; }
+.title-row :is(.search-btn, .search-box) ~ :is(.streaks, .add-task) { margin-left: 0; }
+.search-btn svg, .search-box > svg { width: 20px; height: 20px; }
+.search-box {
+  display: flex; align-items: center; gap: 6px; padding: 2px 4px 2px 10px; width: min(360px, 100%);
+  border: 1px solid var(--accent); border-radius: 10px; background: var(--surface); color: var(--muted);
+}
+.search-box input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 6px 0; color: var(--text); outline: none; }
+.search-box input::-webkit-search-cancel-button { display: none; }
+.search-box:focus-within { box-shadow: 0 0 0 2px var(--accent-soft); }
+.search-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
+.search-tools .seg { margin: 0; }
+.search-tools .check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 .chip.task { color: var(--accent); border-color: var(--accent); }
 .chip.grade { color: var(--text); font-weight: 600; }
 .more-time { display: inline-flex; gap: 4px; margin-left: 8px; vertical-align: middle; }

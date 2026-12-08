@@ -45,6 +45,19 @@
     });
     mo.observe(document, { childList: true, subtree: true });
   }
+  // ?search=word: open the header search and type it (once the button appears).
+  if (q.get('search')) {
+    const mo = new MutationObserver(() => {
+      const b = document.querySelector('[data-key="search-open"]');
+      if (!b) return;
+      mo.disconnect();
+      b.click();
+      const input = document.querySelector('[data-key="search-input"]');
+      input.value = q.get('search');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    mo.observe(document, { childList: true, subtree: true });
+  }
   // ?hide=<selector>: leave those elements out (a store shot that has to fit 800 px).
   if (q.get('hide')) {
     const style = document.createElement('style');

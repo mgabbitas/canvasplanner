@@ -18,6 +18,8 @@ Wednesday instead of piling up on Saturday.
 - **Flags what's urgent.** Anything due today is red. Overdue work waits on its own
   Catch up page (in the sidebar, most points first, including what Canvas has closed);
   **Do today** puts an item on today's list.
+- **Finds anything.** The magnifier at the top searches assignment titles (and
+  descriptions if you ask), unfinished or finished.
 - **Fits your schedule.** You choose how many minutes you have each day; work that
   doesn't fit is reported, never quietly pushed past its due date.
 - **Takes your own tasks.** Add things Canvas doesn't track (study for a midterm, a

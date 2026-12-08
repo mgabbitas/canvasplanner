@@ -12,6 +12,7 @@ import { renderSettings, resetSettingsDraft } from './settings.js';
 import { renderStats } from './statsview.js';
 import { renderClass, emptyClassFilter } from './classview.js';
 import { renderCatchUp } from './catchup.js';
+import { renderSearchResults, searching, emptySearch } from './search.js';
 import { applyTheme } from './theme.js';
 import { app, view, settingsTab, classId, saveState, sync, courseName, recordDay, firstRun } from './app.js';
 import { finishDay, openLog, panel } from './items.js';
@@ -106,6 +107,10 @@ function render() {
   } else if (firstRun()) {
     fill('banners', []);
     fill('days', [renderWelcome()]);
+    fill('extras', []);
+  } else if (searching() && v !== 'settings') {
+    fill('banners', []);
+    fill('days', renderSearchResults());
     fill('extras', []);
   } else if (v === 'catchup') {
     fill('banners', []);
@@ -229,6 +234,7 @@ window.addEventListener('hashchange', () => {
   app.pendingDay = null;
   app.schoolDraft = null;
   app.classFilter = emptyClassFilter();
+  app.search = emptySearch(); // going somewhere else closes the search
   render();
 });
 
