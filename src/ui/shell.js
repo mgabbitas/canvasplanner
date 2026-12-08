@@ -11,9 +11,16 @@ import { app, IS_FIREFOX, BROWSER, view, classId, timeAgo, courseName, sync, all
 const NAV = [
   ['', 'this', 'This week', 'week'],
   ['next', 'next', 'Next week', 'next'],
+  ['catchup', 'catchup', 'Catch up', 'catchup'],
   ['stats', 'stats', 'Stats', 'stats'],
   ['settings', 'settings', 'Settings', 'settings'],
 ];
+
+/** Overdue work waiting on the Catch up page (not picked for today), and closed items. */
+export function catchUpCount() {
+  const p = app.thisWeekPlan;
+  return p ? p.overdue.filter((e) => !e.doToday).length + p.closed.length : 0;
+}
 
 export function setNavOpen(open) {
   app.navOpen = open;
@@ -58,6 +65,7 @@ export function renderSidebar() {
     .sort((a, b) => courseName(a).localeCompare(courseName(b)));
   const hasGrades = courses.some((id) => Number.isFinite(app.state.courses[id]?.score));
   const showGrades = hasGrades && app.state.settings.showGrades;
+  const catchUp = firstRun() ? 0 : catchUpCount();
 
   return [
     el('div', { className: 'brand' },
@@ -67,11 +75,15 @@ export function renderSidebar() {
       el('button', { className: 'icon-btn close-nav', 'aria-label': 'Close menu', onclick: () => setNavOpen(false) }, icon('close')),
     ),
     SPLASH[app.holiday] ? el('p', { className: 'splash', 'data-key': 'splash' }, SPLASH[app.holiday]) : null,
-    el('nav', { className: 'nav', 'aria-label': 'Views' }, NAV.map(([hash, key, label, ic]) => el('a', {
-      href: `#${hash}`, className: `nav-link${v === key ? ' active' : ''}`, 'aria-current': v === key ? 'page' : null,
-      'data-key': `nav-${key}`,
-      onclick: (e) => { e.preventDefault(); setNavOpen(false); location.hash = hash; },
-    }, icon(ic), el('span', {}, label))),
+    el('nav', { className: 'nav', 'aria-label': 'Views' }, NAV
+      // Catch up only while there's something to catch up on (or you're on it).
+      .filter(([, key]) => key !== 'catchup' || catchUp || v === 'catchup')
+      .map(([hash, key, label, ic]) => el('a', {
+        href: `#${hash}`, className: `nav-link${v === key ? ' active' : ''}`, 'aria-current': v === key ? 'page' : null,
+        'data-key': `nav-${key}`,
+        onclick: (e) => { e.preventDefault(); setNavOpen(false); location.hash = hash; },
+      }, icon(ic), el('span', {}, label),
+      key === 'catchup' && catchUp ? el('span', { className: 'nav-count', 'aria-label': `${catchUp} to catch up` }, String(catchUp)) : null)),
     host() ? el('a', {
       href: `${canvasBase(host())}/`, target: '_blank', rel: 'noopener noreferrer',
       className: 'nav-link', 'data-key': 'open-canvas', title: `Open ${host()} in a new tab`,
@@ -235,6 +247,7 @@ export function renderHeader(p) {
   const week = p.week;
   const weekView = v === 'this' || v === 'next';
   const title = v === 'settings' ? 'Settings' : v === 'stats' ? 'Your stats' : v === 'class' ? courseName(classId())
+    : v === 'catchup' ? 'Catch up'
     : `Week of ${dayLabel(week.start, { month: 'long', day: 'numeric' })}`;
 
   const menuBtn = el('button', {
@@ -246,6 +259,7 @@ export function renderHeader(p) {
   if (v === 'settings') subtitle = el('p', { className: 'subtitle' }, 'Changes save automatically.');
   if (v === 'stats') subtitle = el('p', { className: 'subtitle' }, 'How early you finish and how long your work takes.');
   if (v === 'class') subtitle = el('p', { className: 'subtitle' }, 'Everything left in this class. Filter, then set many estimates at once.');
+  if (v === 'catchup') subtitle = el('p', { className: 'subtitle' }, 'Work past its due date, the most points first. Do today puts it on today\'s list.');
   if (weekView && !firstRun()) {
     const today = v === 'this' ? p.days.find((d) => d.date === p.today) : null;
     const parts = [];
@@ -261,7 +275,7 @@ export function renderHeader(p) {
         `✓ ${doneCount} done · ${minutesLabel(doneMinutes)}`));
       parts.at(-1).classList.add('nowrap');
     }
-    // Overdue isn't repeated here: the Catch up group says it.
+    // Overdue isn't repeated here: today's Catch up line says it.
     const work = v === 'this' ? required(p.days.flatMap((d) => d.items)) : [];
     const dueToday = work.filter((e) => e.dueToday && !e.overdue).length;
     if (dueToday) parts.push(el('span', { className: 'urgent-text nowrap' }, `${dueToday} due today`));

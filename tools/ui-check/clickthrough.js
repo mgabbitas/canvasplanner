@@ -92,10 +92,26 @@ async function run() {
   check('week tab first', $$('.day-tab')[0]?.textContent.startsWith('Week'));
   check('page shows no "null", "undefined" or "[object …]"', !/\b(null|undefined)\b|\[object /.test(document.body.innerText),
     document.body.innerText.match(/.{0,40}(\b(null|undefined)\b|\[object ).{0,20}/)?.[0]);
-  // Catch up (on Today, before anything below changes the data): biggest grade share first.
-  const catchUp = $$('[data-key="catch-up"] .item').map((row) => !!row.querySelector('.chip.grade'));
+  // Catch up (before anything below changes the data): today has one line, not the list;
+  // the Catch up page has it, biggest grade share first; Do today puts one on today.
+  const line = document.querySelector('[data-key="catchup-line"]');
+  check('catch up: one line on today, no list', !!line && /\d+ overdue/.test(line.textContent) && !document.querySelector('[data-key="catch-up"]'), line?.textContent);
+  check('catch up: in the sidebar with a count', /^\d+$/.test(document.querySelector('[data-key="nav-catchup"] .nav-count')?.textContent ?? ''));
+  line?.click(); await wait(300);
+  const catchUp = $$('[data-key="catchup-open"] .item').map((row) => !!row.querySelector('.chip.grade'));
   const firstPlain = catchUp.indexOf(false);
   check('catch up: biggest items first', catchUp.length > 0 && catchUp.includes(true) && (firstPlain < 0 || !catchUp.slice(firstPlain).includes(true)), catchUp.map(Number).join(''));
+  check('catch up: page title', document.querySelector('#header h1')?.textContent === 'Catch up', document.querySelector('#header h1')?.textContent);
+  const doBtn = document.querySelector('[data-key^="do-today-"]');
+  const doId = doBtn?.dataset.key.slice('do-today-'.length);
+  doBtn?.click(); await wait(300);
+  check('catch up: Do today saves', /^\d{4}-\d{2}-\d{2}$/.test(window.__store.items[doId]?.plannedOn ?? ''), window.__store.items[doId]?.plannedOn);
+  check('catch up: shows On today', /On today/.test(document.querySelector(`[data-key="do-today-${doId}"]`)?.textContent ?? ''));
+  location.hash = ''; await wait(300);
+  check('catch up: picked item on today', !!document.querySelector(`[data-key="catch-up"] [data-key="done-${doId}"]`));
+  document.querySelector(`[data-key="catch-up"] [data-key="menu-${doId}"]`)?.click(); await wait(100);
+  document.querySelector(`[data-key="catchup-back-${doId}"]`)?.click(); await wait(300);
+  check('catch up: Back to Catch up', window.__store.items[doId]?.plannedOn === null && !document.querySelector('[data-key="catch-up"]'));
   // An existing user on a new version: What's new, no tour.
   check('What\'s new for an update', !!document.querySelector('[data-key="whats-new"]') && !document.querySelector('[data-key="tour"]'));
   document.querySelector('[data-key="whats-new-ok"]')?.click(); await wait(200);
@@ -116,7 +132,7 @@ async function run() {
   check('streak card opens Stats', document.querySelector('#header a.streaks')?.getAttribute('href') === '#stats');
   const todayKey = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
   check('today recorded for streak', Array.isArray(window.__store.dayLog?.[todayKey]?.left), JSON.stringify(window.__store.dayLog?.[todayKey]));
-  check('sidebar nav', $$('.nav-link').length === 5 && !!document.querySelector('[data-key="open-canvas"]'));
+  check('sidebar nav', $$('.nav-link').length === 6 && !!document.querySelector('[data-key="open-canvas"]'));
   check('class legend', $$('.legend li').length > 0, `${$$('.legend li').length} classes`);
   check('rail forecast', !!document.querySelector('#rail .forecast'));
   // Semester view: switch, the term as a grid (weeks as rows), scrolled to this week, back to 14 days.

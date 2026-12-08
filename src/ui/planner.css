@@ -124,6 +124,10 @@ input[type=number], input[type=text], input[type=search], select {
 }
 .nav-link:hover { background: var(--surface-2); }
 .nav-link.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.nav-count {
+  margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 10px; text-align: center;
+  font-size: 12px; font-weight: 600; background: var(--bad-bg); color: var(--bad-text);
+}
 .side-section h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 0 10px 6px; }
 .legend { list-style: none; margin: 0; padding: 0 10px; display: grid; gap: 6px; font-size: 13px; }
 .legend li { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -234,6 +238,7 @@ a.title:hover { color: var(--accent); text-decoration: underline; }
 .item .sub { grid-column: 2; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
 .item .course { display: inline-flex; align-items: center; gap: 6px; }
 .item .right { display: flex; gap: 6px; align-items: center; }
+.item .right > button { font-size: 13px; padding: 3px 10px; }
 .item.done .title { text-decoration: line-through; color: var(--muted); }
 /* Closed in Canvas: can't be submitted anymore. */
 .item.closed { opacity: 0.6; }
@@ -571,6 +576,15 @@ ul.suggestions li:first-child { border-top: none; }
 .menu-label { font-size: 12px; color: var(--muted); padding: 4px 10px 2px; }
 .bar { display: flex; }
 .good-text { color: var(--good); font-weight: 600; }
+/* Today: overdue work not on today, as one line to the Catch up page. */
+.catchup-line {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px;
+  margin: 12px 0 4px; padding: 8px 12px; border-radius: 8px; background: var(--bad-bg); color: var(--bad-text);
+  font-size: 13px; text-decoration: none;
+}
+.catchup-line:hover .catchup-go { text-decoration: underline; }
+.catchup-go { font-weight: 600; white-space: nowrap; }
+button.on-today { color: var(--good); border-color: currentColor; }
 .ahead { margin: 10px 0 4px; display: grid; gap: 6px; justify-items: start; }
 .ahead p { margin: 0; }
 /* One quiet line: long titles are cut with "…" (the full title is in the tooltip). */

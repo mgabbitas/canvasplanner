@@ -35,7 +35,7 @@ export function view() {
   const h = location.hash;
   if (h === '#settings' || h.startsWith('#settings/')) return 'settings';
   if (classId()) return 'class';
-  return ({ '#next': 'next', '#stats': 'stats' })[h] ?? 'this';
+  return ({ '#next': 'next', '#stats': 'stats', '#catchup': 'catchup' })[h] ?? 'this';
 }
 export const settingsTab = () => location.hash.split('/')[1] ?? '';
 /** Course id of the class view (#class/<id>), if it's a class we know. */

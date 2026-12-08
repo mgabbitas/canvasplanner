@@ -169,6 +169,8 @@ for (const [label, url] of [['Real data', `${base}?test`], ['First run (empty)',
   for (const e of errors) console.log(`  ERROR ${e}`);
 }
 
+// --only=this,catchup: just those screenshots (and the extra ones only when named).
+const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',') ?? null;
 if (process.argv.includes('--screenshot')) {
   for (const [name, hash, size, query] of [['this', '', '1400,1000'], ['next', 'next', '1400,1000'], ['stats', 'stats', '1400,1700'], ['settings', 'settings/rules', '1400,1000'], ['settings-week', 'settings/week', '1400,1000'], ['settings-data', 'settings/data', '1400,1000'], ['settings-classes', 'settings/classes', '1400,1000'], ['narrow', '', '700,1000'],
     ['loginerror', '', '1400,1000', '?loginerror'], ['noaccess', '', '1400,1000', '?noaccess'],
@@ -183,23 +185,26 @@ if (process.argv.includes('--screenshot')) {
     ['neon-appearance', 'settings/appearance', '1400,1000', '?look=neon'], ['welcome', '', '1400,800', '?empty&toured'],
     ['general', 'settings/general', '1400,1000', ''], ['general-dark', 'settings/general', '1400,1000', '?mode=dark'],
     ['stats-dark', 'stats', '1400,1700', '?mode=dark'], ['welcome-dark', '', '1400,800', '?empty&toured&mode=dark'],
-    ['demo', '', '1400,1000', '?demo'], ['demo-next', 'next', '1400,1000', '?demo&nogate'], ['demo-next-narrow', 'next', '700,1000', '?demo&nogate'], ['demo-semester', '', '1400,1000', '?demo&semester&mode=dark'], ['demo-stats', 'stats', '1400,1800', '?demo&grades'], ['demo-stats-dark', 'stats', '1400,1800', '?demo&grades&mode=dark'], ['demo-stats-narrow', 'stats', '700,1800', '?demo&grades'], ['intro', '', '1400,1000', '?empty'], ['semester', '', '1400,1000', '?semester'], ['semester-load', '', '1400,1000', '?semester&load'], ['demo-semester-load', '', '1400,1000', '?demo&semester&load'], ['semester-narrow', '', '700,1400', '?demo&semester'], ['semester-dark', '', '1400,1000', '?semester&mode=dark&look=ocean'], ['newtab-off', '', '1400,800', '?newtaboff'], ['newtab-off-dark', '', '1400,800', '?newtaboff&mode=dark']]) {
+    ['demo', '', '1400,1000', '?demo'], ['demo-next', 'next', '1400,1000', '?demo&nogate'], ['demo-next-narrow', 'next', '700,1000', '?demo&nogate'], ['demo-semester', '', '1400,1000', '?demo&semester&mode=dark'], ['demo-stats', 'stats', '1400,1800', '?demo&grades'], ['demo-stats-dark', 'stats', '1400,1800', '?demo&grades&mode=dark'], ['demo-stats-narrow', 'stats', '700,1800', '?demo&grades'], ['intro', '', '1400,1000', '?empty'], ['semester', '', '1400,1000', '?semester'], ['semester-load', '', '1400,1000', '?semester&load'], ['demo-semester-load', '', '1400,1000', '?demo&semester&load'], ['semester-narrow', '', '700,1400', '?demo&semester'], ['semester-dark', '', '1400,1000', '?semester&mode=dark&look=ocean'], ['newtab-off', '', '1400,800', '?newtaboff'], ['newtab-off-dark', '', '1400,800', '?newtaboff&mode=dark'],
+    ['catchup', 'catchup', '1400,1000'], ['catchup-dark', 'catchup', '1400,1000', '?mode=dark'], ['catchup-narrow', 'catchup', '700,1000']]) {
+    if (only && !only.includes(name)) continue;
     const file = join(REPO, 'web-ext-artifacts', `ui-${name}.png`);
     await new Promise((r) => firefox(['--screenshot', file, '--window-size', size, `${base}${query ?? ''}#${hash}`]).on('exit', r));
     console.log(`Screenshot: ${file}`);
   }
   const formShot = join(REPO, 'web-ext-artifacts', 'ui-taskform.png');
-  await new Promise((r) => firefox(['--screenshot', formShot, '--window-size', '1400,1000',
+  if (!only || only.includes('taskform')) await new Promise((r) => firefox(['--screenshot', formShot, '--window-size', '1400,1000',
     `http://127.0.0.1:${server.address().port}/src/ui/taskform-shot.html`]).on('exit', r));
   console.log(`Screenshot: ${formShot}`);
   for (const [name, query] of [['review', ''], ['review-dark', '?mode=dark']]) {
+    if (only && !only.includes(name)) continue;
     const file = join(REPO, 'web-ext-artifacts', `ui-${name}.png`);
     await new Promise((r) => firefox(['--screenshot', file, '--window-size', '1400,1000',
       `http://127.0.0.1:${server.address().port}/src/ui/review-shot.html${query}`]).on('exit', r));
     console.log(`Screenshot: ${file}`);
   }
   const popupShot = join(REPO, 'web-ext-artifacts', 'ui-popup.png');
-  await new Promise((r) => firefox(['--screenshot', popupShot, '--window-size', '368,560',
+  if (!only || only.includes('popup')) await new Promise((r) => firefox(['--screenshot', popupShot, '--window-size', '368,560',
     `http://127.0.0.1:${server.address().port}/src/popup/popup-shot.html`]).on('exit', r));
   console.log(`Screenshot: ${popupShot}`);
 }

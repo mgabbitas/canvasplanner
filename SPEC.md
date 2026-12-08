@@ -191,14 +191,20 @@ Definitions:
   the planning week (carried-over overdue), OR `pulledIn`).
 - No due date: never scheduled, never pulled, never in the forecast. Returned as
   `noDueDate` and shown in a small list.
-- Overdue: in scope, due date before today, including earlier weeks. Shown on today in a
-  "Catch up" group at the top, flagged, until done or dismissed (each has a Dismiss
-  action). Decided 2026-11-11: overdue minutes don't use today's hours when planning, so
-  they never push today's own work off today; today's bar still counts them and can go
-  over. Up next is today's first non-overdue item (late work never makes you miss today's).
-- Closed (decided 2026-11-11): a missing item whose `lockAt` has passed can't be
-  submitted anymore. Never scheduled. Listed greyed out under "Closed in Canvas" (with
-  Dismiss) on the day it closed and the day after, then it drops off.
+- Overdue: in scope, due date before today, including earlier weeks (work due earlier
+  today stays on today until tomorrow). Revised 2026-12-08: overdue work lives on the
+  Catch up page (`#catchup`, in the sidebar with a count while there's any), ordered by
+  share of the grade, then quickest, until done or dismissed. Today shows one line
+  ("5 overdue · 3h · Catch up →") instead of the list. **Do today** on the Catch up page
+  sets `plannedOn` to today: that item shows on today in a "Catch up" group at the top
+  (⋮ → Back to Catch up undoes it); picked yesterday and not done, it goes back to the
+  page. Picked overdue minutes don't use today's hours (decided 2026-11-11), so they never
+  push today's own work off today; today's bar still counts them and can go over. Up
+  next is today's first non-overdue item.
+- Closed (decided 2026-11-11, revised 2026-12-08): a missing item whose `lockAt` has
+  passed can't be submitted anymore. Never scheduled. Listed greyed out last on the
+  Catch up page under "Closed in Canvas" (with Dismiss), most recent first, until done
+  or dismissed. The Catch up page has the same Dismissed panel as This week.
 
 Algorithm:
 1. Each item's eligible window: from `max(today, local date of unlockAt)` to
@@ -345,7 +351,7 @@ Catch up group says it). Work due today has a red "due today" chip but a normal 
 ## 7. UI (new-tab page, plain HTML/CSS/JS)
 - Header: last sync time or error, Sync now, week label, target-day control with the
   add-a-day buttons, gear for settings.
-- Banners: overflow, behind plan (while this week's own work is left; work pulled in from next week is ahead, never behind, decided 2026-12-05), at risk. Overdue work is the Catch up group (section 6).
+- Banners: overflow, behind plan (while this week's own work is left; work pulled in from next week is ahead, never behind, decided 2026-12-05), at risk. Overdue work is the Catch up page and today's one line (section 6).
 - One section per day from today through the cutoff. Each shows a load bar (minutes over
   capacity) and its items: checkbox, title, course, due time, size chip (click to
   change), pin toggle. Clicking a title opens the Canvas page in a new tab with
@@ -375,7 +381,7 @@ Catch up group says it). Work due today has a red "due today" chip but a normal 
   screens with the forecast, No due date and Dismissed. Theme (system/light/dark),
   six accents, and per-class colors (auto by course id, or picked); color is never the
   only cue (class name always shown).
-- Views: This week, Next week, Stats, Settings (tabs: Schedule, Estimates, Classes,
+- Views: This week, Next week, Catch up (only while there's overdue work), Stats, Settings (tabs: Schedule, Estimates, Classes,
   Sync & behavior, Appearance, Data), addressed by URL hash.
 - Class view (decided 2026-10-06, `#class/<id>`, opened from the sidebar's class list):
   every unfinished item of that class, grouped Overdue / This week / Next week / Later /
@@ -585,9 +591,9 @@ Two releases. **Next update:** M7–M9. **The one after:** M10–M12. Then Chrom
     General: auto-sync interval, pull gate, pull limit.
 - **M8. Toolbar button.** Minimal popup: today's items with checkboxes and a link to
   open the planner. Badge shows the count of today's remaining items. No new
-  permissions. Today's own work is listed first; up to 3 overdue items follow under
-  "Catch up", more than that is one "N overdue to catch up" link to the planner
-  (decided 2026-12-06).
+  permissions. Today's own work is listed first; overdue items picked for today follow
+  under "Catch up", and the rest is one "N overdue to catch up" link to the Catch up page
+  (revised 2026-12-08). The badge counts today's list only.
 - **M9. Your own tasks and splitting.** Tasks always belong to a class (no general
   tasks or separate categories, to avoid becoming a calendar app). "+ Add task" on the
   main page: class, title and time estimate required; due date and notes optional. No

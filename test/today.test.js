@@ -13,7 +13,7 @@ const item = (over = {}) => ({
 });
 const now = atNoon('2026-10-06').getTime(); // Tuesday; target day Wednesday
 
-test("today: overdue first, then by due time; in-class and done items left out", () => {
+test("today: overdue picked for today first, then by due time; in-class and done items left out", () => {
   const late = item({ dueAt: '2026-10-07T21:00:00-06:00' });
   const early = item({ dueAt: '2026-10-07T09:00:00-06:00' });
   const overdue = item({ dueAt: '2026-10-05T23:59:00-06:00' });
@@ -21,9 +21,13 @@ test("today: overdue first, then by due time; in-class and done items left out",
   const doneToday = item({ manualDone: true, doneOn: '2026-10-06' });
   const s = todaySummary({ items: [late, early, overdue, inClass, doneToday], settings: S, now });
   assert.equal(s.date, '2026-10-06');
-  assert.deepEqual(s.remaining.map((e) => e.id), [overdue.id, early.id, late.id]);
+  assert.deepEqual(s.remaining.map((e) => e.id), [early.id, late.id]);
+  assert.equal(s.overdueLeft, 1); // waits on the Catch up page
   assert.equal(s.doneCount, 1);
-  assert.equal(badgeText(s), '3');
+  assert.equal(badgeText(s), '2');
+  const picked = todaySummary({ items: [late, early, { ...overdue, plannedOn: '2026-10-06' }], settings: S, now });
+  assert.deepEqual(picked.remaining.map((e) => e.id), [overdue.id, early.id, late.id]);
+  assert.equal(picked.overdueLeft, 0);
 });
 
 test('today: nothing left gives an empty badge; big counts are capped', () => {

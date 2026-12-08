@@ -96,11 +96,9 @@ export function doneDay(item) {
 
 /**
  * Missing in Canvas and past its lock date: it can't be submitted anymore, so it isn't
- * planned. It shows greyed out under "Closed in Canvas" on the day it closed and the
- * day after (CLOSED_SHOW_DAYS), then drops off.
+ * planned. It's listed last on the Catch up page until done or dismissed.
  */
 export const isClosed = (item, nowMs) => Boolean(item.canvasMissing && item.lockAt && Date.parse(item.lockAt) <= nowMs);
-export const CLOSED_SHOW_DAYS = 1;
 
 const courseIncluded = (item, settings) => settings.courses?.[item.courseId]?.include !== false;
 
@@ -179,10 +177,12 @@ export function plan({ items, settings, weekState = {}, now, shares = {}, lookup
   const all = Array.isArray(items) ? items : Object.values(items ?? {});
   const behind = today > week.cutoff;
   const nowMs = new Date(now).getTime();
-  const closedShown = (i) => today <= addDays(toLocalDate(i.lockAt), CLOSED_SHOW_DAYS);
+  // Closed in Canvas: listed last on the Catch up page (most recently due first) until
+  // done or dismissed, so everything you missed has one place (decided 2026-12-08).
   const closed = all
-    .filter((i) => isActive(i, settings) && isClosed(i, nowMs) && closedShown(i))
-    .map((i) => toEntry(i, settings, today, shares));
+    .filter((i) => isActive(i, settings) && isClosed(i, nowMs))
+    .map((i) => toEntry(i, settings, today, shares))
+    .sort((a, b) => (b.item.dueAt ?? '').localeCompare(a.item.dueAt ?? '') || a.id.localeCompare(b.id));
   // A missed repeat of one of your tasks just drops off (it isn't work to catch up on).
   // Items by id, to find a study task's exam (planNextWeek passes the full set).
   const byId = lookup ?? Object.fromEntries(all.map((i) => [i.id, i]));
@@ -257,9 +257,10 @@ export function plan({ items, settings, weekState = {}, now, shares = {}, lookup
   const doneMinutes = finishedToday.reduce((s, e) => s + spent(e), 0) + partsMinutes;
 
   // Extra credit past its due date just drops off (not work to catch up on).
-  // Catch up: what's worth most toward your grade first (sort keeps the rest in order).
+  // Catch up: what's worth most toward your grade first, then the quickest.
   const overdue = work.filter((e) => e.dueDay < today && !e.optional)
-    .sort((a, b) => (b.gradeShare ?? 0) - (a.gradeShare ?? 0));
+    .sort((a, b) => (b.gradeShare ?? 0) - (a.gradeShare ?? 0) || a.minutes - b.minutes
+      || a.dueDay.localeCompare(b.dueDay) || a.id.localeCompare(b.id));
   const upcoming = work.filter((e) => e.dueDay >= today);
   const moved = upcoming.filter((e) => e.movedTo);
   const pinned = upcoming.filter((e) => !e.movedTo && e.pinned);
@@ -269,11 +270,14 @@ export function plan({ items, settings, weekState = {}, now, shares = {}, lookup
 
   // Work pulled in from next week is ahead, not behind, even past the target day.
   for (const e of work) e.behind = behind && !e.pulledIn;
-  // Catch up: overdue work shows on today but doesn't use today's hours, so it never
-  // pushes today's own work off today. Today's bar still counts it (and can go over).
+  // Catch up: overdue work lives on the Catch up page. What you pick there ("Do today")
+  // shows on today, without using today's hours, so it never pushes today's own work
+  // off today. Today's bar still counts it (and can go over). Decided 2026-12-08.
   let catchUpMinutes = 0;
   for (const e of overdue) {
     e.overdue = true;
+    e.doToday = e.item.plannedOn === today;
+    if (!e.doToday) continue;
     e.date = today;
     if (!onDay.has(today)) onDay.set(today, []);
     onDay.get(today).push(e);
@@ -429,8 +433,7 @@ export function plan({ items, settings, weekState = {}, now, shares = {}, lookup
 
   // --- dismissed (so a dismissal can be undone) ---
   const dismissed = all
-    // A closed item past its Closed window would come back nowhere, so it isn't listed.
-    .filter((i) => i.dismissed && !isDone(i) && !i.hidden && courseIncluded(i, settings) && !(isClosed(i, nowMs) && !closedShown(i)))
+    .filter((i) => i.dismissed && !isDone(i) && !i.hidden && courseIncluded(i, settings))
     .map((i) => toEntry(i, settings, today, shares));
 
   // --- done this week (for the collapsible Done section) ---
@@ -449,7 +452,8 @@ export function plan({ items, settings, weekState = {}, now, shares = {}, lookup
     },
     behind,
     days,
-    overdue,
+    overdue, // all of it, picked for today (doToday) or not
+    overdueMinutes: sum(overdue),
     overflow,
     overflowMinutes: sum(overflow),
     atRisk,

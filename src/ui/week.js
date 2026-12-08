@@ -271,14 +271,30 @@ function aheadCard({ entry, date, today, finished }) {
   );
 }
 
+/** "5 overdue · 3h → Catch up": overdue work not on today, as one line (null when none). */
+function catchUpLine() {
+  const p = app.thisWeekPlan;
+  const open = p.overdue.filter((e) => !e.doToday);
+  const parts = [];
+  if (open.length) parts.push(`${open.length} overdue · ${minutesLabel(sumMinutes(open))}`);
+  if (p.closed.length) parts.push(`${p.closed.length} closed in Canvas`);
+  if (!parts.length) return null;
+  return el('a', {
+    href: '#catchup', className: 'catchup-line', 'data-key': 'catchup-line',
+    onclick: (e) => { e.preventDefault(); location.hash = 'catchup'; },
+  }, el('span', {}, parts.join(' · ')), el('span', { className: 'catchup-go' }, 'Catch up →'));
+}
+
 /** One day: header with count and load, then items grouped by class. */
 function renderDay(day, today, kind, { upNext = false, ahead = null } = {}) {
   // "Up next": the most urgent homework item today (the planner's first pick). Today's
   // own work comes before catching up, so late work never makes you miss today's.
   const work = day.items.filter((e) => !e.inClass);
   const nextId = upNext ? (work.find((e) => !e.overdue) ?? work[0])?.id : null;
-  // Overdue work sits in its own Catch up group at the top of today.
+  // Overdue work you picked ("Do today") sits in its own Catch up group at the top of
+  // today; the rest is one line linking to the Catch up page.
   const catchUp = day.items.filter((e) => e.overdue);
+  const waiting = kind === 'plan' && day.date === today ? catchUpLine() : null;
   const groups = new Map();
   for (const e of day.items) {
     if (e.overdue) continue;
@@ -302,13 +318,14 @@ function renderDay(day, today, kind, { upNext = false, ahead = null } = {}) {
     day.blocked ? null : el('div', { className: 'bar' },
       done ? el('div', { className: 'done', style: `width:${pctOf(done)}%` }) : null,
       el('div', { className: 'planned', style: `width:${Math.max(0, pctOf(day.load) - pctOf(done))}%` })),
+    waiting,
     ahead ? aheadCard(ahead) : null,
     catchUp.length ? el('div', { className: 'class-group catch-up', 'data-key': 'catch-up' },
       el('div', { className: 'class-head' },
         el('span', { className: 'class-name' }, 'Catch up'),
         el('span', { className: 'muted' }, `${itemCount(catchUp)} · ${minutesLabel(sumMinutes(catchUp))} overdue`)),
       el('ul', { className: 'items' }, catchUp.map((e) => itemRow(e, kind, { upNext: e.id === nextId })))) : null,
-    ordered.length || catchUp.length
+    ordered.length || catchUp.length || waiting
       ? ordered.map(([courseId, entries]) => el('div', {
         className: 'class-group', style: `--course:${courseColor(courseId, app.state.settings, app.state.courses)}`,
       },

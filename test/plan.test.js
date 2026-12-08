@@ -212,18 +212,32 @@ test('per-date capacity override: smaller day, day off, and unblocking a blocked
   assert.equal(f.forecast[1].over, true);
 });
 
-test('overdue items are scheduled today and flagged', () => {
+test('overdue items wait on the Catch up page; Do today puts them on today', () => {
   const late = mk({ due: '2026-09-29', minutesOverride: 20 });
   const p = run([late], { now: '2026-09-30 08:00' });
   assert.deepEqual(p.overdue.map((e) => e.id), [late.id]);
-  assert.equal(dateOf(p, late.id), '2026-09-30');
+  assert.equal(p.overdueMinutes, 20);
+  assert.equal(dateOf(p, late.id), null);
+  assert.equal(p.overdue[0].doToday, false);
+  const picked = run([{ ...late, plannedOn: '2026-09-30' }], { now: '2026-09-30 08:00' });
+  assert.equal(dateOf(picked, late.id), '2026-09-30');
+  assert.equal(picked.overdue[0].doToday, true);
+  // Picked yesterday and not done: back on the Catch up page, not on today.
+  assert.equal(dateOf(run([{ ...late, plannedOn: '2026-09-30' }], { now: '2026-10-01 08:00' }), late.id), null);
+});
+
+test('Catch up order: biggest share of the grade, then quickest', () => {
+  const big = mk({ due: '2026-09-25', minutesOverride: 90 });
+  const quick = mk({ due: '2026-09-25', minutesOverride: 10 });
+  const slow = mk({ due: '2026-09-24', minutesOverride: 60 });
+  const p = plan({ items: [slow, quick, big], settings: S, now: iso(MON), shares: { [big.id]: 0.1 } });
+  assert.deepEqual(p.overdue.map((e) => e.id), [big.id, quick.id, slow.id]);
 });
 
 test('overdue items from earlier weeks carry over until done or dismissed', () => {
   const lastWeek = mk({ due: '2026-09-24', minutesOverride: 20 });
   const p = run([lastWeek]);
   assert.deepEqual(p.overdue.map((e) => e.id), [lastWeek.id]);
-  assert.equal(dateOf(p, lastWeek.id), '2026-09-28');
   assert.equal(p.pull.enabled, false); // still undone, so the gate stays closed
   assert.equal(run([{ ...lastWeek, dismissed: true }]).overdue.length, 0);
   assert.equal(run([{ ...lastWeek, manualDone: true }]).overdue.length, 0);
@@ -640,10 +654,9 @@ test('a missing item graded 0 stays overdue', () => {
   const m = mk({ due: '2026-09-25 23:59', canvasStatus: 'graded', canvasDone: false, canvasMissing: true });
   const p = run([m]);
   assert.deepEqual(p.overdue.map((e) => e.id), [m.id]);
-  assert.equal(dateOf(p, m.id), '2026-09-28');
 });
 
-test('closed in Canvas: not planned, listed on the day it closed and the day after, then gone', () => {
+test('closed in Canvas: not planned, listed (for Catch up) until done or dismissed', () => {
   const lockAt = iso('2026-09-27 23:59');
   const closed = mk({ due: '2026-09-25 23:59', lockAt, canvasMissing: true });
   const notMissing = mk({ due: '2026-09-25 23:59', lockAt }); // overdue but not missing: unchanged
@@ -651,7 +664,7 @@ test('closed in Canvas: not planned, listed on the day it closed and the day aft
   assert.equal(dateOf(p, closed.id), null);
   assert.deepEqual(p.closed.map((e) => e.id), [closed.id]);
   assert.deepEqual(p.overdue.map((e) => e.id), [notMissing.id]);
-  assert.deepEqual(run([closed], { now: '2026-09-29 08:00' }).closed, []);
+  assert.deepEqual(run([closed], { now: '2026-10-20 08:00' }).closed.map((e) => e.id), [closed.id]); // weeks later too
   assert.deepEqual(run([mk({ ...closed, dismissed: true })]).closed, []);
   assert.deepEqual(classEntries({ items: [closed], settings: S, courseId: '1', now: iso(MON) }), []);
 });
@@ -663,8 +676,8 @@ test('missing but not closed yet (lock date ahead) is still planned', () => {
   assert.deepEqual(p.overdue.map((e) => e.id), [m.id]);
 });
 
-test('overdue work is shown today but does not push today\'s own work off today', () => {
-  const late = many(4, { due: '2026-09-25', minutesOverride: 60 }); // 4 h overdue
+test('overdue work picked for today does not push today\'s own work off today', () => {
+  const late = many(4, { due: '2026-09-25', minutesOverride: 60, plannedOn: '2026-09-28' }); // 4 h overdue, Do today
   const dueTue = mk({ due: '2026-09-29 09:00', minutesOverride: 60 }); // must be done Mon
   const p = run([...late, dueTue]);
   assert.equal(dateOf(p, dueTue.id), '2026-09-28');
@@ -707,10 +720,11 @@ test('extra credit: only into hours left over, never overdue, never in the pull 
   assert.equal(pullOk.forecast.find((f) => f.date === '2026-10-02').count, 0);
 });
 
-test('a dismissed closed item leaves Dismissed once its Closed window is over', () => {
+test('a dismissed closed item stays in Dismissed, so Restore brings it back to Catch up', () => {
   const c = mk({ due: '2026-09-25 23:59', lockAt: iso('2026-09-27 23:59'), canvasMissing: true, dismissed: true });
-  assert.equal(run([c]).dismissed.length, 1); // Mon 28: still in the window, Restore brings it back
-  assert.equal(run([c], { now: '2026-09-29 08:00' }).dismissed.length, 0);
+  assert.equal(run([c]).dismissed.length, 1);
+  assert.equal(run([c], { now: '2026-10-20 08:00' }).dismissed.length, 1);
+  assert.equal(run([c]).closed.length, 0);
 });
 
 test('finished work past the day\'s hours is a bonus, not over', () => {

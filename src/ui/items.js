@@ -191,6 +191,11 @@ function itemMenu(entry, kind) {
     }
     entries.push(el('hr'));
   }
+  if (kind === 'plan' && entry.doToday) {
+    entries.push(el('button', {
+      role: 'menuitem', 'data-key': `catchup-back-${item.id}`, onclick: () => choose({ plannedOn: null }),
+    }, 'Back to Catch up'), el('hr'));
+  }
   if (kind === 'plan' || kind === 'next') entries.push(...splitMenu(entry, kind));
   if (editable(kind) && entry.lastDay && !entry.overdue && !entry.inClass && !entry.part) {
     entries.push(el('button', {
@@ -218,9 +223,9 @@ function itemMenu(entry, kind) {
 const editTask = (item) => openTaskForm(item.task.seriesId ? { seriesId: item.task.seriesId } : { item });
 
 // Rows whose minutes, pin and dismiss can be changed.
-const editable = (kind) => kind === 'plan' || kind === 'next' || kind === 'class';
+const editable = (kind) => kind === 'plan' || kind === 'next' || kind === 'class' || kind === 'catchup';
 
-/** One item. kind: 'plan' (this week), 'next' (next week), 'class', 'done', 'dismissed', 'closed'. */
+/** One item. kind: 'plan' (this week), 'next' (next week), 'class', 'catchup', 'done', 'dismissed', 'closed'. */
 export function itemRow(entry, kind = 'plan', { upNext = false, showCourse = true } = {}) {
   const { item } = entry;
   const done = kind === 'done';
@@ -301,6 +306,12 @@ export function itemRow(entry, kind = 'plan', { upNext = false, showCourse = tru
       title: ok ? 'Plan this in this week' : pullBlockedText(pull, entry.minutes),
       onclick: () => updateItem(item.id, { pulledIn: true }),
     }, 'Pull →'));
+  }
+  if (kind === 'catchup') {
+    const today = toLocalDate(Date.now());
+    actions.push(entry.doToday
+      ? el('button', { className: 'on-today', 'aria-pressed': 'true', 'data-key': `do-today-${item.id}`, title: 'On today\'s list. Click to take it off.', onclick: () => updateItem(item.id, { plannedOn: null }) }, '✓ On today')
+      : el('button', { 'data-key': `do-today-${item.id}`, title: 'Add it to today\'s list', onclick: () => updateItem(item.id, { plannedOn: today }) }, 'Do today'));
   }
   if (kind === 'closed') {
     actions.push(el('button', { onclick: () => dismiss(item), 'data-key': `dismiss-${item.id}`, title: 'Hide it now. Restore it from Dismissed.' }, 'Dismiss'));

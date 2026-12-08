@@ -11,6 +11,7 @@ import { el } from './dom.js';
 import { renderSettings, resetSettingsDraft } from './settings.js';
 import { renderStats } from './statsview.js';
 import { renderClass, emptyClassFilter } from './classview.js';
+import { renderCatchUp } from './catchup.js';
 import { applyTheme } from './theme.js';
 import { app, view, settingsTab, classId, saveState, sync, courseName, recordDay, firstRun } from './app.js';
 import { finishDay, openLog, panel } from './items.js';
@@ -106,6 +107,12 @@ function render() {
     fill('banners', []);
     fill('days', [renderWelcome()]);
     fill('extras', []);
+  } else if (v === 'catchup') {
+    fill('banners', []);
+    fill('days', renderCatchUp(app.thisWeekPlan));
+    fill('extras', []);
+    // The same Dismissed panel as This week, so Restore works from here too.
+    rail = [panel('Dismissed', app.thisWeekPlan.dismissed, 'dismissed')];
   } else if (v === 'next') {
     fill('banners', renderBanners(p));
     // Not in #banners: that's a live region, and this bar has controls.
@@ -134,7 +141,6 @@ function render() {
       renderExams(p),
       panel('No due date', p.noDueDate, 'plan'),
       panel('Extra credit', p.extraCredit, 'plan', false, 'if you have time'),
-      panel('Closed in Canvas', p.closed, 'closed', true),
       panel('Dismissed', p.dismissed, 'dismissed'),
     ];
   }

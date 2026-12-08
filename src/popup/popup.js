@@ -69,14 +69,10 @@ async function openItem(ev, id, url) {
   window.close();
 }
 
-function openPlanner() {
-  browser.tabs.create({ url: browser.runtime.getURL('src/ui/planner.html?open=1') });
+function openPlanner(hash = '') {
+  browser.tabs.create({ url: browser.runtime.getURL(`src/ui/planner.html?open=1${hash}`) });
   window.close();
 }
-
-// A few overdue items are listed under today's; a long Catch up list is one line that
-// opens the planner, so late work never buries today's (decided 2026-12-06).
-const MAX_CATCH_UP_LISTED = 3;
 
 function row(e, date) {
   const isChecked = checked.has(e.id);
@@ -98,22 +94,23 @@ function row(e, date) {
 }
 
 function render() {
-  const { doneCount, date } = summary();
+  const { doneCount, date, overdueLeft } = summary();
+  // Overdue work you picked for today is listed under Catch up; the rest is one line
+  // that opens the Catch up page, so late work never buries today's.
   const todays = shown.filter((e) => !e.overdue);
   const late = shown.filter((e) => e.overdue);
   const left = todays.filter((e) => !checked.has(e.id) && !e.optional).length;
-  const lateLeft = late.filter((e) => !checked.has(e.id)).length;
+  const lateLeft = late.filter((e) => !checked.has(e.id)).length + overdueLeft;
   const synced = Boolean(state.meta.lastSyncAt);
-  const listLate = late.length <= MAX_CATCH_UP_LISTED;
 
-  const list = shown.length
+  const list = shown.length || overdueLeft
     ? [
       todays.length ? el('ul', { className: 'popup-items' }, todays.map((e) => row(e, date))) : el('p', { className: 'popup-empty' }, 'Nothing left for today.'),
-      late.length && listLate
+      late.length
         ? [el('h2', { className: 'popup-sub-head' }, 'Catch up'), el('ul', { className: 'popup-items' }, late.map((e) => row(e, date)))]
         : null,
-      late.length && !listLate
-        ? el('button', { className: 'link popup-catchup', onclick: openPlanner, 'data-key': 'popup-catchup' }, `${lateLeft} overdue to catch up →`)
+      overdueLeft
+        ? el('button', { className: 'link popup-catchup', onclick: () => openPlanner('#catchup'), 'data-key': 'popup-catchup' }, `${overdueLeft} overdue to catch up →`)
         : null,
     ].flat()
     : [el('p', { className: 'popup-empty' }, synced
@@ -132,7 +129,7 @@ function render() {
       [shown.length ? `${left} left today` : null, lateLeft ? `${lateLeft} to catch up` : null, doneCount ? `${doneCount} done today` : null]
         .filter(Boolean).join(' · ')),
     ...list,
-    el('button', { className: 'primary popup-open', onclick: openPlanner, 'data-key': 'open-planner' }, 'Open planner'),
+    el('button', { className: 'primary popup-open', onclick: () => openPlanner(), 'data-key': 'open-planner' }, 'Open planner'),
   ].filter(Boolean));
 }
 

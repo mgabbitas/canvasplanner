@@ -15,8 +15,9 @@ Wednesday instead of piling up on Saturday.
 - **Shows the whole semester.** Switch the forecast to **Semester** for a grid of the term,
   one row per week: each exam day in its class's color, or each day shaded by how much
   is due, so you know how far off the final is.
-- **Flags what's urgent.** Anything due today is red; overdue work sits in a Catch up
-  list at the top of today.
+- **Flags what's urgent.** Anything due today is red. Overdue work waits on its own
+  Catch up page (in the sidebar, most points first, including what Canvas has closed);
+  **Do today** puts an item on today's list.
 - **Fits your schedule.** You choose how many minutes you have each day; work that
   doesn't fit is reported, never quietly pushed past its due date.
 - **Takes your own tasks.** Add things Canvas doesn't track (study for a midterm, a
