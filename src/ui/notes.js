@@ -10,6 +10,11 @@ import { app, plural } from './app.js';
 // What's new, by feature version ("1.2" covers 1.2.0, 1.2.1, …). Shown once after
 // updating into that version, so bug-fix releases don't hide it.
 export const WHATS_NEW = {
+  '1.9': [
+    'Overdue work has its own Catch up page in the sidebar, worth the most first. Do today puts something on today\'s list.',
+    'Find any assignment with the magnifier at the top.',
+    'Settings → Appearance: text size, an easier-to-read font, and a sidebar in your theme\'s color.',
+  ],
   '1.8': [
     'Coming up has a Semester view: the whole term as a grid, colored by exams or by workload. Click a day this week or next to open it.',
     'Stats shows how early you finish, and with Show grades, a chart for each class and what you need on the rest.',
