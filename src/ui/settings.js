@@ -7,6 +7,7 @@ import { buildIcs } from '../planner/ics.js';
 import { DEFAULT_SETTINGS, TIME_PRESETS } from '../storage/defaults.js';
 import { buildExport, applyImport, MAX_IMPORT_BYTES } from '../storage/transfer.js';
 import { el, select, WEEKDAYS, TYPE_LABELS, minutesLabel, readInt } from './dom.js';
+import { FONTS } from './fonts.js';
 import { ACCENTS, ACCENT_COLORS, THEMES, CLASS_COLORS, courseColorKey, courseColor, lookColors, neonVars } from './theme.js';
 import { palette, accentAdjusted } from './color.js';
 import { showToast } from './toast.js';
@@ -396,6 +397,38 @@ function toggleField(ctx, key, label, hint, { checked = ctx.state.settings[key],
     el('span', {}, label), hint ? el('small', {}, hint) : null);
 }
 
+/** Text size: a slider from 85% to 130%. Dragging previews it; letting go saves it. */
+function textSizeField(ctx) {
+  const s = ctx.state.settings;
+  const out = el('output', { className: 'muted', 'data-key': 'text-size-value' }, `${s.textScale}%`);
+  return el('div', { className: 'field' }, el('span', { id: 'text-size-label' }, 'Text size'),
+    el('div', { className: 'text-size' },
+      el('span', { className: 'text-size-a small', 'aria-hidden': 'true' }, 'A'),
+      el('input', {
+        type: 'range', 'aria-labelledby': 'text-size-label', min: 85, max: 130, step: 5, value: s.textScale, 'data-key': 'text-size',
+        'aria-valuetext': `${s.textScale}%`,
+        oninput: (e) => {
+          out.textContent = `${e.target.value}%`;
+          document.documentElement.style.setProperty('--text-scale', String(e.target.value / 100));
+        },
+        onchange: (e) => updateSettings(ctx, { textScale: Number(e.target.value) }),
+      }),
+      el('span', { className: 'text-size-a big', 'aria-hidden': 'true' }, 'A'),
+      out,
+      s.textScale !== 100 ? el('button', { className: 'link', 'data-key': 'text-size-reset', onclick: () => updateSettings(ctx, { textScale: 100 }) }, 'Reset') : null));
+}
+
+/** Font: one card per font, its name written in it. */
+function fontField(ctx) {
+  const s = ctx.state.settings;
+  return el('div', { className: 'field' }, el('span', {}, 'Font'),
+    el('div', { className: 'font-cards', role: 'radiogroup', 'aria-label': 'Font' }, FONTS.map(([key, label, hint]) => el('button', {
+      role: 'radio', 'aria-checked': String(s.font === key), className: `font-card${s.font === key ? ' on' : ''}`,
+      'data-key': `font-${key}`, 'data-sample': key, title: hint,
+      onclick: () => updateSettings(ctx, { font: key }),
+    }, el('span', { className: 'font-name' }, label), el('small', {}, hint)))));
+}
+
 /** A theme card: a small preview of its background, card and accent, and its name. */
 function themeCard(ctx, key) {
   const s = ctx.state.settings;
@@ -463,6 +496,8 @@ function appearanceSection(ctx) {
         el('div', { className: 'color-picks' }, colorInput('customAccent', 'Accent'), colorInput('customTint', 'Background tint')),
         adjusted ? el('small', { 'data-key': 'contrast-note' }, 'Your accent is adjusted a little in light or dark mode so text on it stays readable.') : null)
       : null,
+    textSizeField(ctx),
+    fontField(ctx),
     toggleField(ctx, 'holidayLooks', 'Dress up on holidays', 'A surprise on a few special days, just for that day.',
       { checked: s.holidayLooks === true }),
     toggleField(ctx, 'seasonOffers', 'Offer seasonal themes', 'When fall or the Christmas season starts, ask once whether to switch.'),

@@ -104,6 +104,9 @@ export function applyTheme(settings, date = toLocalDate(Date.now()), preview = n
   const colors = lookColors(look, settings);
   root.dataset.look = look;
   root.dataset.accent = settings.accent;
+  root.style.setProperty('--text-scale', String((settings.textScale ?? 100) / 100));
+  if (settings.font && settings.font !== 'system') root.dataset.font = settings.font;
+  else delete root.dataset.font;
   for (const name of PALETTE_VARS) root.style.removeProperty(name);
   const vars = look === 'neon' ? neonVars(settings)
     : THEMES[look]?.vars ?? (colors ? palette(colors, dark) : accentVars(ACCENT_COLORS[settings.accent] ?? ACCENT_COLORS.blue, dark));

@@ -1,8 +1,8 @@
 /* Toolbar popup. Colors and base styles come from ../ui/planner.css. */
 body.popup { width: 340px; margin: 0; padding: 14px; background: var(--bg); }
 .popup-head { display: flex; align-items: baseline; justify-content: space-between; }
-.popup-head h1 { font-size: 18px; margin: 0; }
-.popup-count { margin: 2px 0 10px; color: var(--muted); font-size: 13px; min-height: 1em; }
+.popup-head h1 { font-size: 1.125rem; margin: 0; }
+.popup-count { margin: 2px 0 10px; color: var(--muted); font-size: 0.8125rem; min-height: 1em; }
 .popup-items { list-style: none; margin: 0 0 12px; padding: 0; max-height: 380px; overflow-y: auto; display: grid; gap: 6px; }
 .popup-item {
   display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; padding: 8px 10px;
@@ -10,12 +10,12 @@ body.popup { width: 340px; margin: 0; padding: 14px; background: var(--bg); }
 }
 .popup-item input { margin: 2px 0 0; accent-color: var(--accent); width: 16px; height: 16px; }
 .popup-text { display: grid; gap: 2px; min-width: 0; }
-.popup-title { color: var(--text); text-decoration: none; font-size: 14px; overflow-wrap: anywhere; }
+.popup-title { color: var(--text); text-decoration: none; font-size: 0.875rem; overflow-wrap: anywhere; }
 a.popup-title:hover { color: var(--accent); text-decoration: underline; }
-.popup-sub { color: var(--muted); font-size: 12px; }
+.popup-sub { color: var(--muted); font-size: 0.75rem; }
 .popup-item.done .popup-title { text-decoration: line-through; color: var(--muted); }
 .popup-empty { margin: 10px 0 14px; color: var(--muted); }
 .popup-open { width: 100%; justify-content: center; }
-.popup-late { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); font-size: 13px; }
-.popup-sub-head { margin: 4px 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.popup-catchup { display: block; margin: 0 0 12px; font-size: 13px; }
+.popup-late { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); font-size: 0.8125rem; }
+.popup-sub-head { margin: 4px 0 6px; font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.popup-catchup { display: block; margin: 0 0 12px; font-size: 0.8125rem; }

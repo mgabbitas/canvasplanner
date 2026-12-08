@@ -254,3 +254,17 @@ test('review invite asked: only a real true counts, and an edit keeps it', () =>
   const asked = validateSettings({ reviewAsked: true });
   assert.equal(validateSettings({ accent: 'teal' }, asked).reviewAsked, true); // missing: keep it
 });
+
+test('appearance: text size clamped to 85-130 in steps of 5; unknown fonts fall back', () => {
+  const v = (s) => validateSettings({ ...DEFAULT_SETTINGS, ...s });
+  assert.equal(v({}).textScale, 100);
+  assert.equal(v({ textScale: 300 }).textScale, 130);
+  assert.equal(v({ textScale: 10 }).textScale, 85);
+  assert.equal(v({ textScale: 112 }).textScale, 110);
+  assert.equal(v({ textScale: 'big' }).textScale, 100);
+  assert.equal(v({ font: 'lexend' }).font, 'lexend');
+  assert.equal(v({ font: 'Comic Sans' }).font, 'system');
+  assert.equal(v({ customSidebar: 'red' }).customSidebar, DEFAULT_SETTINGS.customSidebar);
+  assert.equal(v({ shelbyUnlocked: 'yes' }).shelbyUnlocked, false);
+  assert.equal(v({ look: 'shelby' }).look, 'shelby');
+});

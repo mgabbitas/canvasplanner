@@ -26,9 +26,14 @@ export const DEFAULT_SETTINGS = Object.freeze({
   showGrades: false, // class grades in the sidebar (hidden by default: anyone can glance at a new tab)
   theme: 'system', // 'system', 'light' or 'dark'
   accent: 'blue',
-  look: 'plain', // theme: plain, ocean, forest, sunset, lavender, fall, christmas, patriotic, neon or custom
+  look: 'plain', // theme: plain, ocean, forest, sunset, lavender, fall, christmas, patriotic, neon, shelby or custom
   customAccent: '#2563c9', // the Custom theme's colors
   customTint: '#2563c9',
+  customSidebar: '#eef2f8', // the Custom theme's sidebar (light mode; dark mode darkens it)
+  textScale: 100, // text size in percent (85-130, steps of 5)
+  font: 'system', // see FONTS in src/ui/fonts.js
+  readableText: false, // deeper text and accent colors in themes that are light on contrast (Shelby)
+  shelbyUnlocked: false, // the Shelby theme shows in the list (typed "!shelby!" in search)
   neonGlow: '#22d3ee', // Neon's main glow (accent, finished time)
   neonGlow2: '#d946ef', // Neon's second glow (planned time)
   neonBg: '#7c3aed', // tints Neon's near-black background (always stays dark)

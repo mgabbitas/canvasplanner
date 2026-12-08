@@ -32,6 +32,9 @@
   // ?look=fall&mode=dark: start in a theme (for screenshots).
   if (q.get('look') && store.settings) store.settings.look = q.get('look');
   if (q.get('mode')) (store.settings ??= {}).theme = q.get('mode');
+  // ?text=120&font=lexend: text size and font (for screenshots).
+  if (q.get('text') && store.settings) store.settings.textScale = Number(q.get('text'));
+  if (q.get('font') && store.settings) store.settings.font = q.get('font');
   // ?newtaboff: "Show the planner on new tabs" switched off (the nearly blank page).
   if (q.has('newtaboff') && store.settings) store.settings.newTabPlanner = false;
   if (q.has('holiday') && store.settings) store.settings.holidayLooks = true;
@@ -55,6 +58,22 @@
       const input = document.querySelector('[data-key="search-input"]');
       input.value = q.get('search');
       input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    mo.observe(document, { childList: true, subtree: true });
+  }
+  // ?click=menu-: click the first element whose data-key starts with that, once it's
+  // there and the page has settled (an open ⋮ menu or dialog for screenshots).
+  if (q.get('click')) {
+    // Hold the load event (when --screenshot fires) until after the click.
+    const slow = new Image();
+    slow.src = '/slow.gif';
+    slow.hidden = true;
+    document.addEventListener('DOMContentLoaded', () => document.body.append(slow));
+    const mo = new MutationObserver(() => {
+      const b = document.querySelector(`[data-key^="${q.get('click')}"]`);
+      if (!b) return;
+      mo.disconnect();
+      setTimeout(() => document.querySelector(`[data-key^="${q.get('click')}"]`)?.click(), 300);
     });
     mo.observe(document, { childList: true, subtree: true });
   }

@@ -187,6 +187,13 @@ if (process.argv.includes('--screenshot')) {
     ['stats-dark', 'stats', '1400,1700', '?mode=dark'], ['welcome-dark', '', '1400,800', '?empty&toured&mode=dark'],
     ['demo', '', '1400,1000', '?demo'], ['demo-next', 'next', '1400,1000', '?demo&nogate'], ['demo-next-narrow', 'next', '700,1000', '?demo&nogate'], ['demo-semester', '', '1400,1000', '?demo&semester&mode=dark'], ['demo-stats', 'stats', '1400,1800', '?demo&grades'], ['demo-stats-dark', 'stats', '1400,1800', '?demo&grades&mode=dark'], ['demo-stats-narrow', 'stats', '700,1800', '?demo&grades'], ['intro', '', '1400,1000', '?empty'], ['semester', '', '1400,1000', '?semester'], ['semester-load', '', '1400,1000', '?semester&load'], ['demo-semester-load', '', '1400,1000', '?demo&semester&load'], ['semester-narrow', '', '700,1400', '?demo&semester'], ['semester-dark', '', '1400,1000', '?semester&mode=dark&look=ocean'], ['newtab-off', '', '1400,800', '?newtaboff'], ['newtab-off-dark', '', '1400,800', '?newtaboff&mode=dark'],
     ['search', '', '1400,1000', '?search=reading'], ['search-dark-narrow', '', '700,1000', '?search=day&mode=dark'], ['search-open', '', '1400,600', '?search=%20'],
+    ['appearance-fonts', 'settings/appearance', '1400,1400', '?font=lexend&text=115'],
+    ...[85, 90, 95, 100, 105, 110, 115, 120, 125, 130].flatMap((t) => [[`text-${t}`, '', '1400,1000', `?text=${t}`], [`text-${t}-narrow`, '', '700,1000', `?text=${t}`]]),
+    ['text-130-settings', 'settings/appearance', '1400,1400', '?text=130'], ['text-130-catchup', 'catchup', '1400,1000', '?text=130&mode=dark'],
+    ['text-130-search', '', '700,1000', '?text=130&search=day'], ['text-130-stats', 'stats', '1400,1700', '?text=130'],
+    ...[85, 100, 115, 130].flatMap((t) => [[`text-${t}-menu`, '', '1400,1000', `?text=${t}&click=menu-`], [`text-${t}-taskform`, '', '1400,1000', `?text=${t}&click=add-task`], [`text-${t}-popup-page`, '', '700,1000', `?text=${t}&click=menu-&mode=dark`]]),
+    ['text-85-settings', 'settings/appearance', '1400,1400', '?text=85'],
+    ...['atkinson', 'lexend', 'nunito', 'oswald', 'lora', 'serif'].map((f) => [`font-${f}`, '', '1400,1000', `?font=${f}&text=120`]),
     ['catchup', 'catchup', '1400,1000'], ['catchup-dark', 'catchup', '1400,1000', '?mode=dark'], ['catchup-narrow', 'catchup', '700,1000']]) {
     if (only && !only.includes(name)) continue;
     const file = join(REPO, 'web-ext-artifacts', `ui-${name}.png`);
@@ -204,10 +211,13 @@ if (process.argv.includes('--screenshot')) {
       `http://127.0.0.1:${server.address().port}/src/ui/review-shot.html${query}`]).on('exit', r));
     console.log(`Screenshot: ${file}`);
   }
-  const popupShot = join(REPO, 'web-ext-artifacts', 'ui-popup.png');
-  if (!only || only.includes('popup')) await new Promise((r) => firefox(['--screenshot', popupShot, '--window-size', '368,560',
-    `http://127.0.0.1:${server.address().port}/src/popup/popup-shot.html`]).on('exit', r));
-  console.log(`Screenshot: ${popupShot}`);
+  for (const [name, query] of [['popup', ''], ['popup-text-85', '?text=85'], ['popup-text-130', '?text=130'], ['popup-shelby', '?look=shelby']]) {
+    if (only ? !only.includes(name) : name !== 'popup') continue;
+    const popupShot = join(REPO, 'web-ext-artifacts', `ui-${name}.png`);
+    await new Promise((r) => firefox(['--screenshot', popupShot, '--window-size', '368,560',
+      `http://127.0.0.1:${server.address().port}/src/popup/popup-shot.html${query}`]).on('exit', r));
+    console.log(`Screenshot: ${popupShot}`);
+  }
 }
 
 server.close();

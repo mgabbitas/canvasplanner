@@ -381,6 +381,11 @@ Catch up group says it). Work due today has a red "due today" chip but a normal 
   screens with the forecast, No due date and Dismissed. Theme (system/light/dark),
   six accents, and per-class colors (auto by course id, or picked); color is never the
   only cue (class name always shown).
+- Text size and font (decided 2026-12-08, Settings → Appearance): a slider from 85% to
+  130% in steps of 5 (every font size, icon, the sidebar and menus are in `rem`, so they
+  grow together; the root is 16px × the scale), and a font: System, Atkinson
+  Hyperlegible, Lexend, Nunito, Oswald, Lora (bundled woff2, SIL OFL, Latin subset, never
+  fetched) or Georgia. Both apply to the planner and the popup.
 - Search (decided 2026-12-08): a magnifier at the right of the title row (every view
   but Settings) opens a box. While it has text, the results replace the page (title
   "Search"): every word must be in the title, or in the description and task notes with
