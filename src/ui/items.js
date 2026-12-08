@@ -356,7 +356,7 @@ export function itemRow(entry, kind = 'plan', { upNext = false, showCourse = tru
 
 export function pullBlockedText(pull, minutes) {
   if (!pull) return '';
-  if (pull.blockedReason === 'week') return 'Pulling unlocks when this week\'s own work is done. You can turn this off in Settings.';
+  if (pull.blockedReason === 'week') return 'Pulling unlocks when this week\'s work and Catch up are done. You can turn this off in Settings.';
   if (pull.blockedReason === 'cap') return `You already have ${minutesLabel(pull.pulledMinutes)} of unfinished pulled work (the limit is ${minutesLabel(pull.capMinutes)}). Finish some, or raise the limit in Settings.`;
   return `Only ${minutesLabel(pull.remainingMinutes)} of pull room left${minutes ? ` (this needs ${minutesLabel(minutes)})` : ''}. Finish some pulled work, or raise the limit in Settings.`;
 }

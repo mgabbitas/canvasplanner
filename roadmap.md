@@ -58,7 +58,7 @@ Where it came from: Michael set the planner up for a friend (Shelby) on 2026-12-
 Built (each its own commit, tests and check:ui passing):
 1. **Catch up page** (`#catchup`, sidebar entry with a count, only while there's something): open overdue work by grade share then quickest, "Do today" (sets `plannedOn` to today; ⋮ → Back to Catch up), Closed in Canvas listed last until done or dismissed, the same Dismissed panel as This week. Today shows one line "N overdue · Xh · Catch up →" instead of the list, and overdue no longer counts in today's hours unless picked. Popup: picked items under Catch up, the rest one link to the page; badge counts today's list only.
 2. **Search**: magnifier in the header (every view but Settings) → box; results replace the page; Unfinished/Finished; "Search descriptions too"; Escape/×/navigating closes it.
-3. **Text size** slider 85-130% (all sizes in rem) and **font** choice: System, Atkinson Hyperlegible, Lexend, Nunito, Oswald, Lora (bundled, OFL, ~180 KB total), Georgia. Planner and popup.
+3. **Text size** slider 90-130% (all sizes in rem) and **font** choice: System, Atkinson Hyperlegible, Lexend, Nunito, Lora (bundled, OFL). Oswald and Georgia cut 2026-12-08. Planner and popup.
 4. **Sidebar color per theme** (soft tint of each color theme, light and dark; Plain and Neon unchanged), **Custom sidebar picker**.
 5. **Shelby theme**: always light, her BetterCampus pinks exactly; hidden until "!shelby!" is typed in search ("Welcome, Shelby!!" toast with Undo; stays in the theme list after). "Easier-to-read text" toggle (only with Shelby) deepens the pinks to 4.5:1.
 

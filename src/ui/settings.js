@@ -405,7 +405,7 @@ function textSizeField(ctx) {
     el('div', { className: 'text-size' },
       el('span', { className: 'text-size-a small', 'aria-hidden': 'true' }, 'A'),
       el('input', {
-        type: 'range', 'aria-labelledby': 'text-size-label', min: 85, max: 130, step: 5, value: s.textScale, 'data-key': 'text-size',
+        type: 'range', 'aria-labelledby': 'text-size-label', min: 90, max: 130, step: 5, value: s.textScale, 'data-key': 'text-size',
         'aria-valuetext': `${s.textScale}%`,
         oninput: (e) => {
           out.textContent = `${e.target.value}%`;
@@ -553,7 +553,7 @@ function generalSection(ctx) {
       field('Auto-sync when data is older than (minutes)',
         numberInput('auto-sync', s.autoSyncMinutes, { min: 15, max: 10080, label: 'Auto-sync minutes' },
           (v) => updateSettings(ctx, { autoSyncMinutes: v })), 'Minimum 15.'),
-      toggle('gatePullOnCompletion', 'Only allow pulling next week\'s work once this week\'s own work is done'),
+      toggle('gatePullOnCompletion', 'Only allow pulling next week\'s work once this week\'s work and Catch up are done'),
       field('Most unfinished pulled work allowed in this week (minutes)',
         numberInput('pull-cap', s.pullCapMinutes, { min: 15, max: 2400, step: 5, label: 'Pull limit minutes' },
           (v) => updateSettings(ctx, { pullCapMinutes: v })),

@@ -264,7 +264,7 @@ export function renderHeader(p) {
   if (v === 'settings') subtitle = el('p', { className: 'subtitle' }, 'Changes save automatically.');
   if (v === 'stats') subtitle = el('p', { className: 'subtitle' }, 'How early you finish and how long your work takes.');
   if (v === 'class') subtitle = el('p', { className: 'subtitle' }, 'Everything left in this class. Filter, then set many estimates at once.');
-  if (v === 'catchup') subtitle = el('p', { className: 'subtitle' }, 'Work past its due date, the most points first, then the quickest.');
+  if (v === 'catchup') subtitle = el('p', { className: 'subtitle' }, 'Work past its due date. Biggest share of your grade first, then the quickest.');
   if (weekView && !firstRun()) {
     const today = v === 'this' ? p.days.find((d) => d.date === p.today) : null;
     const parts = [];

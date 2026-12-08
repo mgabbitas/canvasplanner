@@ -5,7 +5,5 @@ export const FONTS = [
   ['atkinson', 'Atkinson Hyperlegible', 'Made to be easy to read'],
   ['lexend', 'Lexend', 'Wide and calm, for reading'],
   ['nunito', 'Nunito', 'Rounded and friendly'],
-  ['oswald', 'Oswald', 'Tall and narrow'],
   ['lora', 'Lora', 'A book-like serif'],
-  ['serif', 'Georgia', 'A classic serif'],
 ];

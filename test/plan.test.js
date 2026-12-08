@@ -645,9 +645,10 @@ test('catch up: what is worth most toward your grade first; Up next stays today\
   const unknown = mk({ due: '2026-09-23 23:59' });
   const todays = mk({ due: '2026-09-28 23:59' });
   const p = plan({ items: [small, big, unknown, todays], settings: S, now: iso(MON), shares: { [small.id]: 0.01, [big.id]: 0.125 } });
-  assert.deepEqual(p.overdue.map((e) => e.id), [big.id, small.id, unknown.id]);
+  // Under 5% (no chip) counts as no share: then quickest, then oldest.
+  assert.deepEqual(p.overdue.map((e) => e.id), [big.id, unknown.id, small.id]);
   assert.equal(p.overdue[0].gradeShare, 0.125);
-  assert.equal(p.overdue[2].gradeShare, null);
+  assert.equal(p.overdue[1].gradeShare, null);
   assert.equal(dateOf(p, todays.id), '2026-09-28');
 });
 

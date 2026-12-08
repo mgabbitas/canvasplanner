@@ -4,6 +4,7 @@ import {
   toLocalDate, addDays, weekday, dateRange, minDate, maxDate, workDueDate, planningWeek, atNoon,
 } from './dates.js';
 import { estimate, measuredMinutes } from './estimate.js';
+import { BIG_SHARE } from './grades.js';
 import { isMissedRepeat, studyOff } from './tasks.js';
 
 const FORECAST_DAYS = 14;
@@ -266,9 +267,11 @@ export function plan({ items, settings, weekState = {}, now, shares = {}, lookup
   const doneMinutes = finishedToday.reduce((s, e) => s + spent(e), 0) + partsMinutes;
 
   // Extra credit past its due date just drops off (not work to catch up on).
-  // Catch up: what's worth most toward your grade first, then the quickest.
+  // Catch up: big items (5%+ of the grade, the ones with a chip) first, biggest first;
+  // then the quickest, then the oldest. Every reason for the order shows on the row.
+  const bigShare = (e) => (e.gradeShare >= BIG_SHARE ? e.gradeShare : 0);
   const overdue = work.filter((e) => e.dueDay < today && !e.optional)
-    .sort((a, b) => (b.gradeShare ?? 0) - (a.gradeShare ?? 0) || a.minutes - b.minutes
+    .sort((a, b) => bigShare(b) - bigShare(a) || a.minutes - b.minutes
       || a.dueDay.localeCompare(b.dueDay) || a.id.localeCompare(b.id));
   const upcoming = work.filter((e) => e.dueDay >= today);
   const moved = upcoming.filter((e) => e.movedTo);
@@ -383,7 +386,7 @@ export function plan({ items, settings, weekState = {}, now, shares = {}, lookup
   });
 
   // --- pull next week ---
-  // Gate: this week's own work must be done first (if the setting is on; pulled items
+  // Gate: this week's own work, and overdue work, must be done first (if the setting is on; pulled items
   // don't count), then pulling continues until unfinished pulled work reaches the cap.
   const pulledMinutes = sum(work.filter((e) => e.pulledIn));
   const remaining = Math.max(0, (settings.pullCapMinutes ?? Infinity) - pulledMinutes);

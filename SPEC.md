@@ -46,7 +46,7 @@ its share of the class grade: weighted, points over the group's points times the
 group's weight over the weights of groups that have items; unweighted, points over all
 points. Drop rules are ignored. A class with no synced groups gets no shares, nor does
 an unweighted class with no current score (likely not graded, e.g. an advising shell). Items
-worth 5% or more show a "N% of grade" chip; Catch up is ordered by share (largest
+worth 5% or more show a "N% of grade" chip; Catch up puts those first (largest
 first), Up next stays today's own work. Class scores show in the sidebar only after
 **Show grades** (setting `showGrades`, off by default).
 
@@ -195,7 +195,8 @@ Definitions:
   today stays on today until tomorrow). Revised 2026-12-08: overdue work lives on the
   Catch up page (`#catchup`, in the sidebar while there's any overdue or closed work; its
   count, today's line and the popup count only open overdue work not on today), ordered by
-  share of the grade, then quickest, until done or dismissed. Today shows one neutral line
+  share of the grade for items worth 5% or more (the ones with a chip), then quickest, then
+  oldest, until done or dismissed. Today shows one neutral line
   ("5 overdue · 3h · Catch up →") instead of the list. **Do today** on the Catch up page
   sets `plannedOn` to today: that item shows on today in a "From Catch up" group at the top
   (⋮ → Back to Catch up undoes it); picked yesterday and not done, it goes back to the
@@ -386,11 +387,11 @@ Catch up and today (the page and group say it); search and class rows get the ch
   screens with the forecast, No due date and Dismissed. Theme (system/light/dark),
   six accents, and per-class colors (auto by course id, or picked); color is never the
   only cue (class name always shown).
-- Text size and font (decided 2026-12-08, Settings → Appearance): a slider from 85% to
+- Text size and font (decided 2026-12-08, Settings → Appearance): a slider from 90% to
   130% in steps of 5 (every font size, icon, the sidebar and menus are in `rem`, so they
   grow together; the root is 16px × the scale), and a font: System, Atkinson
-  Hyperlegible, Lexend, Nunito, Oswald, Lora (bundled woff2, SIL OFL, Latin subset, never
-  fetched) or Georgia. Both apply to the planner and the popup.
+  Hyperlegible, Lexend, Nunito or Lora (bundled woff2, SIL OFL, Latin subset, never
+  fetched; Oswald and Georgia were cut 2026-12-08 as too many). Both apply to the planner and the popup.
 - Sidebar colors (decided 2026-12-08): each color theme gives the sidebar a soft tint of
   its own color (light and dark); Custom has a Sidebar color picker (dark mode sinks it
   into the dark); Plain and Neon keep a plain card. Inside the sidebar the usual color
