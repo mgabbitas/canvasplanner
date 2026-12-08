@@ -13,7 +13,7 @@ export const WHATS_NEW = {
   '1.9': [
     'Overdue work has its own Catch up page in the sidebar, worth the most first. Do today puts something on today\'s list.',
     'Find any assignment with the magnifier at the top.',
-    'Settings → Appearance: text size, an easier-to-read font, and a sidebar in your theme\'s color.',
+    'Settings → Appearance: text size, six fonts (OpenDyslexic among them), and a sidebar in your theme\'s color.',
   ],
   '1.8': [
     'Coming up has a Semester view: the whole term as a grid, colored by exams or by workload. Click a day this week or next to open it.',

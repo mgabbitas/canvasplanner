@@ -136,6 +136,13 @@ Requirements and design decisions are in [SPEC.md](SPEC.md). MIT licensed (see
 
 ## Changelog
 
+- **1.9.0**: Overdue work has its own Catch up page in the sidebar, biggest grade share
+  first, then the quickest; **Do today** puts an item on today's list, and work Canvas
+  has closed is listed last. Today shows one line about it instead of the whole list.
+  Search: the magnifier at the top finds any assignment, finished or not, by title or
+  description. Settings → Appearance: a text size slider, six fonts (including
+  OpenDyslexic), and a sidebar in each theme's color. The grade charts name the day
+  you point at. Fixes from a bug hunt and design review.
 - **1.8.0**: Coming up has a Semester view: the whole term as a grid, colored by exams
   or by workload; click a day this week or next to open it. Stats shows how early you
   finish, and with Show grades, a chart for each class and what you need on the rest.

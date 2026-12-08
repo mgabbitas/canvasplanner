@@ -21,24 +21,23 @@ the description, and fresh screenshots.
 | GitHub releases | <https://github.com/mgabbitas/canvasplanner/releases> |
 | Privacy policy | `PRIVACY.md` (AMO wants the text pasted; Chrome wants the URL below) |
 
-## This release: 1.8.0
+## This release: 1.9.0
 
 **Release notes** (AMO "Release notes" box on upload; also the top of the GitHub Release):
 
 ```
-New in 1.8.0:
-- Semester view: switch Coming up to Semester to see the whole term as a grid, colored by exams or by workload. Click a day this week or next to open it.
-- How early you finish: Stats shows your typical finish before the due date and whether it's improving.
-- Grades over time: with Show grades on, each class gets a chart of your grade and what you need on the rest to finish where you want.
-- Example semester: new installs take the tour on made-up classes, then connect Canvas. Settings → General → Show example semester brings it back, to show someone the planner without your grades.
-- Get ahead: pulling work from next week is one bar at the top of Next week.
-- The toolbar button lists today's work first, with overdue work after it.
-- Smaller fixes: a tour in screen order, work you pulled in is never "behind plan", clearer login errors, Settings checkboxes beside their labels, and Stats fits phones.
+New in 1.9.0:
+- Catch up page: overdue work has its own page in the sidebar, biggest share of your grade first, then the quickest. Do today puts an item on today's list; work Canvas has closed is listed last so you can ask about it or dismiss it. Today shows one line about overdue work instead of the whole list.
+- Search: the magnifier at the top finds any assignment, unfinished or finished, by title or (if you like) description.
+- Text size: a slider in Settings → Appearance, from 90% to 130%. Menus and the toolbar popup grow with it.
+- Fonts: System, Lexend, OpenDyslexic, Comic Neue, Lora or Courier Prime. All built in; nothing is downloaded.
+- Sidebar color: each color theme tints the sidebar to match, and Custom lets you pick it.
+- Grade charts name the graded day you point at, right under the chart.
+- Fixes: overdue work no longer blocks "week done" cheers wrongly or hides from the sidebar, one overdue count everywhere, split assignments finish in one check when overdue, and more.
 ```
 
 **Listing changes this release:** description updated (paste it in both stores);
-new screenshots in `web-ext-artifacts/store/1.8.0/`; reviewer notes updated (AMO, only
-if asked).
+new screenshots in `web-ext-artifacts/store/1.9.0/`.
 
 ## Every release: steps
 
@@ -107,7 +106,7 @@ Turns your Canvas assignments into a weekly plan with earlier target days, so ho
 **Short description** (Chrome reads it from `manifest.json`; nothing to paste):
 "Plans self-assigned target dates for your Canvas assignments, so work gets done early."
 
-**Description** (both stores, current as of 1.8.0):
+**Description** (both stores, current as of 1.9.0):
 
 ```
 Planner for Canvas turns your Canvas assignments into a weekly plan. Instead of working to the official due dates, every assignment gets an earlier target day, and the week's work is spread across the time you actually have each day, so it's done by Wednesday instead of piling up on the weekend.
@@ -118,15 +117,16 @@ What it does:
 • Plans around exams: pick the day you'll take an online exam, and add study time the day before or spread it out.
 • Shows the whole semester: a grid of every week, colored by exams or by workload, so busy weeks don't sneak up on you.
 • Splits big assignments: choose the days to work on it, and move each part like any item.
-• Shows what matters for your grade: assignments worth 5% or more show their share of the grade, and overdue work that counts most comes first. Class scores stay hidden unless you turn on "Show grades".
-• Flags what's urgent: due today, due tomorrow and overdue work stand out.
+• Shows what matters for your grade: assignments worth 5% or more show their share of the grade, and on Catch up those come first. Class scores stay hidden unless you turn on "Show grades".
+• Flags what's urgent: due today and due tomorrow stand out. Overdue work waits on its own Catch up page, biggest share of your grade first, and one click puts it on today's list.
+• Finds anything: search every assignment, finished or not, by title or description.
 • Takes your own tasks: add things Canvas doesn't track, one-off or repeating.
 • Learns your pace: log how long things took, and Stats suggests better estimates. Stats also shows how many days early you typically finish.
 • Grades over time (optional): a chart of each class's grade, and what you need on the rest to finish where you want.
 • Streaks for weeks on target and days on plan.
 • Toolbar button with today's list and a count of what's left.
 • Same settings on your other computers, through your browser's own sync.
-• Themes, dark mode, holiday looks, and a calendar (.ics) export.
+• Themes, dark mode, text size, six fonts (including OpenDyslexic), holiday looks, and a calendar (.ics) export.
 • An example semester with made-up classes, for the first-time tour or for showing someone the planner.
 
 Heads up: the planner becomes your new tab page, and the first time you open Canvas in a browser session it opens the planner and syncs (you can turn both off in Settings → General).
