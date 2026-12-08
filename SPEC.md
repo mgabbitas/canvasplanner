@@ -193,16 +193,21 @@ Definitions:
   `noDueDate` and shown in a small list.
 - Overdue: in scope, due date before today, including earlier weeks (work due earlier
   today stays on today until tomorrow). Revised 2026-12-08: overdue work lives on the
-  Catch up page (`#catchup`, in the sidebar with a count while there's any), ordered by
-  share of the grade, then quickest, until done or dismissed. Today shows one line
+  Catch up page (`#catchup`, in the sidebar while there's any overdue or closed work; its
+  count, today's line and the popup count only open overdue work not on today), ordered by
+  share of the grade, then quickest, until done or dismissed. Today shows one neutral line
   ("5 overdue · 3h · Catch up →") instead of the list. **Do today** on the Catch up page
-  sets `plannedOn` to today: that item shows on today in a "Catch up" group at the top
+  sets `plannedOn` to today: that item shows on today in a "From Catch up" group at the top
   (⋮ → Back to Catch up undoes it); picked yesterday and not done, it goes back to the
   page. Picked overdue minutes don't use today's hours (decided 2026-11-11), so they never
   push today's own work off today; today's bar still counts them and can go over. Up
-  next is today's first non-overdue item.
+  next is today's first non-overdue item. An overdue split item is one row with its
+  remaining time, and one check finishes it. "Days ahead" and "week done" wait until
+  nothing is waiting on Catch up. A synced due date that moves before a day you moved the
+  item to drops that day (it would otherwise read as a Do today pick).
 - Closed (decided 2026-11-11, revised 2026-12-08): a missing item whose `lockAt` has
-  passed can't be submitted anymore. Never scheduled. Listed greyed out last on the
+  passed can't be submitted anymore (extra credit and in-class items excepted: they just
+  drop off). Never scheduled, never counted. Listed greyed out last on the
   Catch up page under "Closed in Canvas" (with Dismiss), most recent first, until done
   or dismissed. The Catch up page has the same Dismissed panel as This week.
 
@@ -339,13 +344,13 @@ Today's finished work alone going past the hours (on a usable day) is `bonus`: t
 The header reads "Today: 9 items · 3h 5m left" ("Today: all done" when nothing's left).
 The Week tab is over only when the week's load is past its hours; work with no day is
 said only by the banner (the tab's "+Xh won't fit" was dropped 2026-12-06). A gold Today tab with
-nothing left says "All done" and "4h + 1h 40m extra" instead of "5h 40m / 4h". The header doesn't repeat the overdue count, and its counts leave out extra credit. No overdue banner (the Catch up
-group says it); "Wednesday has passed" only while work is left. Only one of What's new
+nothing left says "All done" and "4h + 1h 40m extra" instead of "5h 40m / 4h". The header doesn't repeat the overdue count, and its counts leave out extra credit. No overdue banner (today's Catch up
+line says it); "Wednesday has passed" only while work is left. Only one of What's new
 and the theme offer shows at a time; What's new lists only the newest version. Before
 the first sync, only the welcome card shows (no streaks, today line, Finish by, Add task
 or sidebar Sync now). Class colors: red is never given out automatically (brown takes
-its slot), only if you pick it; overdue rows have no "overdue" chip or red title (the
-Catch up group says it). Work due today has a red "due today" chip but a normal title
+its slot), only if you pick it; overdue rows have no "overdue" chip or red title on
+Catch up and today (the page and group say it); search and class rows get the chip. Work due today has a red "due today" chip but a normal title
 (decided 2026-12-06: red is for problems, and it's on plan).
 
 ## 7. UI (new-tab page, plain HTML/CSS/JS)

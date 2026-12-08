@@ -3,7 +3,7 @@
 // descriptions if you ask). Each result is the usual row, so it opens, checks off,
 // restores and changes like anywhere else.
 import { searchItems, SEARCH_LIMIT } from '../planner/search.js';
-import { isClosed } from '../planner/plan.js';
+import { isClosed, isDone } from '../planner/plan.js';
 import { el } from './dom.js';
 import { icon } from './icons.js';
 import { app } from './app.js';
@@ -44,8 +44,13 @@ export function renderSearchBox() {
       oninput: (e) => {
         const code = searchCodes[e.target.value.trim().toLowerCase()];
         if (code) { app.search = emptySearch(); code(); return; }
+        const wasEmpty = !app.search.q.trim();
         app.search = { ...app.search, q: e.target.value };
-        app.render();
+        const days = document.getElementById('days');
+        // Still searching: only the results change. Starting or clearing a search
+        // changes the whole page (title, banners, side panels).
+        if (!wasEmpty && e.target.value.trim() && days) days.replaceChildren(...renderSearchResults().filter(Boolean));
+        else app.render();
       },
       onkeydown: (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } },
     }),
@@ -55,9 +60,9 @@ export function renderSearchBox() {
 
 /** What a result row is: its usual kind, so it has the usual actions. */
 function kindOf(entry, nowMs) {
+  if (isDone(entry.item)) return 'done';
   if (entry.item.dismissed) return 'dismissed';
-  if (isClosed(entry.item, nowMs)) return 'closed';
-  return entry.item.manualDone || entry.item.canvasDone ? 'done' : 'class';
+  return isClosed(entry.item, nowMs) ? 'closed' : 'class';
 }
 
 /** The results column: Unfinished / Finished, descriptions too, then the rows. */
@@ -80,8 +85,8 @@ export function renderSearchResults() {
     entries.length
       ? el('section', { className: 'panel class-week', 'data-key': 'search-results' },
         el('div', { className: 'day-head' },
-          el('h2', {}, s.finished ? 'Finished' : 'Unfinished'),
-          el('span', { className: 'load muted' }, total > SEARCH_LIMIT ? `first ${SEARCH_LIMIT} of ${total}` : `${total} found`)),
+          el('h2', {}, total > SEARCH_LIMIT ? `First ${SEARCH_LIMIT} of ${total}` : `${total} found`),
+          total > SEARCH_LIMIT ? el('span', { className: 'load muted' }, 'Add a word to narrow it.') : null),
         el('ul', { className: 'items' }, entries.map((e) => itemRow(e, kindOf(e, now)))))
       : el('section', { className: 'panel' }, el('p', { className: 'empty', 'data-key': 'search-empty' },
         `Nothing ${s.finished ? 'finished' : 'unfinished'} matches "${s.q.trim()}".`

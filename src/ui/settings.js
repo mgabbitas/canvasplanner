@@ -8,8 +8,8 @@ import { DEFAULT_SETTINGS, TIME_PRESETS } from '../storage/defaults.js';
 import { buildExport, applyImport, MAX_IMPORT_BYTES } from '../storage/transfer.js';
 import { el, select, WEEKDAYS, TYPE_LABELS, minutesLabel, readInt } from './dom.js';
 import { FONTS } from './fonts.js';
-import { ACCENTS, ACCENT_COLORS, THEMES, CLASS_COLORS, courseColorKey, courseColor, lookColors, neonVars, shelbyVars, sidebarFor } from './theme.js';
-import { palette, accentAdjusted } from './color.js';
+import { ACCENTS, ACCENT_COLORS, THEMES, CLASS_COLORS, courseColorKey, courseColor, lookColors, lookVars, sidebarFor } from './theme.js';
+import { accentAdjusted } from './color.js';
 import { showToast } from './toast.js';
 import { app, tryDemo, leaveDemo } from './app.js';
 import { toLocalDate } from '../planner/dates.js';
@@ -434,7 +434,7 @@ function themeCard(ctx, key) {
   const s = ctx.state.settings;
   const t = THEMES[key];
   const colors = lookColors(key, s);
-  const p = key === 'neon' ? neonVars(s) : key === 'shelby' ? shelbyVars(s) : t.vars ?? (colors ? palette(colors, false) : { '--bg': '#f5f6f8', '--surface': '#ffffff', '--accent': ACCENT_COLORS[s.accent] });
+  const p = colors || t.vars || key === 'neon' || key === 'shelby' ? lookVars(key, s, false) : { '--bg': '#f5f6f8', '--surface': '#ffffff', '--accent': ACCENT_COLORS[s.accent] };
   const side = sidebarFor(key, s, false, p['--accent'])?.['--side-bg'] ?? p['--surface'];
   const on = s.look === key;
   return el('button', {
@@ -480,7 +480,8 @@ function appearanceSection(ctx) {
     el('span', {}, label));
 
   return section('Appearance', null,
-    field('Mode', radios('theme', 'Mode', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], s.theme)),
+    THEMES[s.look]?.alwaysDark || THEMES[s.look]?.alwaysLight ? null
+      : field('Mode', radios('theme', 'Mode', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], s.theme)),
     el('div', { className: 'field' }, el('span', {}, 'Theme'),
       el('div', { className: 'theme-cards', role: 'radiogroup', 'aria-label': 'Theme' }, picks.map((k) => themeCard(ctx, k)))),
     s.look === 'plain'

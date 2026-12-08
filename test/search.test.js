@@ -53,3 +53,9 @@ test('search: at most SEARCH_LIMIT entries, with the full count', () => {
   assert.equal(r.entries.length, SEARCH_LIMIT);
   assert.equal(r.total, SEARCH_LIMIT + 5);
 });
+
+test('search: descriptions too covers your task notes', () => {
+  const t = item({ title: 'Group meeting', task: { notes: 'Bring the poster draft' } });
+  assert.equal(searchItems({ items: [t], settings: S, query: 'poster', now }).total, 0);
+  assert.equal(searchItems({ items: [t], settings: S, query: 'poster', descriptions: true, now }).total, 1);
+});

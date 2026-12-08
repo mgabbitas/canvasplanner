@@ -147,3 +147,12 @@ test('fixture: excused items are done', needsFixture, () => {
   const { raw: a, courseId } = findRaw('W01 Day 1 Teach:  CIA Triad in Action');
   assert.equal(normalizeAssignment(a, courseId).canvasDone, true);
 });
+
+test('merge: a due date moved before the day you moved it to drops that day; one after keeps it', () => {
+  const first = mergeCourse({}, 9, [normalizeAssignment(raw(), 9)]); // due 2026-10-03 local
+  const chose = { '1': { ...first['1'], plannedOn: '2026-10-02' } };
+  const earlier = normalizeAssignment(raw({ due_at: '2026-10-01T05:59:00Z' }), 9); // due 09-30 local
+  assert.equal(mergeCourse(chose, 9, [earlier])['1'].plannedOn, null);
+  const later = normalizeAssignment(raw({ due_at: '2026-10-08T05:59:00Z' }), 9);
+  assert.equal(mergeCourse(chose, 9, [later])['1'].plannedOn, '2026-10-02');
+});

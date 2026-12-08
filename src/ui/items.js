@@ -50,14 +50,14 @@ export function openLog(item, toast = null) {
 }
 
 /** Check an item (or the next part of a split item) off, with a toast offering Undo and Log time. */
-export function markDone(item, partDay) {
+export function markDone(item, partDay, { whole = false } = {}) {
   const before = {
     manualDone: item.manualDone, log: item.log, doneOn: item.doneOn, partsDone: item.partsDone, splitDays: item.splitDays,
     openedAt: item.openedAt, measuredMinutes: item.measuredMinutes,
   };
   const now = Date.now();
   const today = toLocalDate(now);
-  const patch = checkOffPatch(item, today, partDay ?? today, now);
+  const patch = checkOffPatch(item, today, partDay ?? today, now, { whole });
   updateItem(item.id, patch);
   const finished = Boolean(patch.manualDone);
   const t = showToast({
@@ -236,7 +236,7 @@ export function itemRow(entry, kind = 'plan', { upNext = false, showCourse = tru
     'aria-label': `Mark "${item.title}" ${done ? 'not done' : 'done'}`,
     title: done && !entry.canUncheck ? 'Submitted in Canvas' : kind === 'closed' ? 'Closed in Canvas' : '',
     'data-key': `done-${entry.part ? entry.id : item.id}`,
-    onchange: (e) => (e.target.checked ? markDone(item, entry.part ? entry.date : null) : uncheck(item)),
+    onchange: (e) => (e.target.checked ? markDone(item, entry.part ? entry.date : null, { whole: !entry.part }) : uncheck(item)),
   });
   const canEditTask = item.task && (!item.task.seriesId || app.state.taskSeries?.[item.task.seriesId]);
   const title = item.url
@@ -279,11 +279,15 @@ export function itemRow(entry, kind = 'plan', { upNext = false, showCourse = tru
   if (entry.optional) chips.push(el('span', { className: 'chip good', title: 'Extra credit: planned only into time left over, and never breaks a streak.' }, 'optional'));
   if (kind === 'closed') chips.push(el('span', { className: 'chip', title: "Canvas closed this before it was turned in. It can't be submitted anymore." }, 'closed'));
   else if (item.canvasMissing) chips.push(el('span', { className: 'chip bad', title: 'Canvas marks this missing' }, 'missing'));
-  // Overdue items sit under "Catch up", which already says so: no chip of their own.
-  if (entry.overdue) chips.push(null);
-  else if (urgency.dueToday && kind !== 'done') chips.push(el('span', { className: 'chip bad' }, 'due today'));
-  else if (urgency.dueTomorrow && kind !== 'done') chips.push(el('span', { className: 'chip warn' }, 'due tomorrow'));
-  else if (entry.behind && kind === 'plan') chips.push(el('span', { className: 'chip warn' }, 'behind plan'));
+  // Overdue items sit under "Catch up", which already says so: no timing chip of their own.
+  const timing = entry.overdue ? null // Catch up says it
+    : urgency.dueToday && kind !== 'done' ? el('span', { className: 'chip bad' }, 'due today')
+      : urgency.dueTomorrow && kind !== 'done' ? el('span', { className: 'chip warn' }, 'due tomorrow')
+        : entry.behind && kind === 'plan' ? el('span', { className: 'chip warn' }, 'behind plan') : null;
+  if (timing) chips.push(timing);
+  else if (kind === 'class' && !entry.overdue && entry.dueDay && entry.dueDay < realToday && !entry.optional && !entry.inClass) {
+    chips.push(el('span', { className: 'chip bad' }, 'overdue'));
+  }
   if (entry.tight && kind === 'plan') chips.push(el('span', { className: 'chip warn', title: "Doesn't fit in this day's hours, but it's due by then, so it stays here." }, 'over hours'));
   if (entry.notOpenYet) chips.push(el('span', { className: 'chip' }, `opens ${dayLabel(entry.unlockDate, { weekday: 'short', month: 'short', day: 'numeric' })}`));
   if (item.prevDueAt) chips.push(el('span', { className: 'chip warn', title: `Was due ${dueLabel(item.prevDueAt)}` }, 'due date changed'));

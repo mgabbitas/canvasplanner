@@ -17,7 +17,7 @@ export function renderCatchUp(p) {
     open.length ? el('section', { className: 'panel class-week', 'data-key': 'catchup-open' },
       el('div', { className: 'day-head' },
         el('h2', {}, 'Still open'),
-        el('span', { className: 'load muted' }, `${plural(open.length, 'item')} · ${minutesLabel(sumMinutes(open))}`
+        el('span', { className: 'load muted' }, `${plural(open.length - picked.length, 'item')} · ${minutesLabel(sumMinutes(open.filter((e) => !e.doToday)))}`
           + (picked.length ? ` · ${picked.length} on today` : ''))),
       el('ul', { className: 'items' }, open.map((e) => itemRow(e, 'catchup'))),
     ) : null,

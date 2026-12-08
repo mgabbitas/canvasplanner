@@ -149,6 +149,19 @@ async function run() {
   check('search: no match says so', /Nothing unfinished matches/.test(document.querySelector('[data-key="search-empty"]')?.textContent ?? ''));
   document.querySelector('[data-key="search-input"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await wait(200);
   check('search: Escape closes it', !document.querySelector('[data-key="search-input"]') && !!document.querySelector('.day-tab') && document.activeElement?.dataset.key === 'search-open');
+  // Search works from any page (Stats here); clicking the page you're on closes it.
+  location.hash = 'stats'; await wait(300);
+  document.querySelector('[data-key="search-open"]')?.click(); await wait(100);
+  const fromStats = document.querySelector('[data-key="search-input"]');
+  fromStats.value = 'reading'; fire(fromStats, 'input'); await wait(200);
+  check('search: results from Stats', $$('[data-key="search-results"] .item').length > 0);
+  // The first letter redraws the page (the title says Search); later ones only the results.
+  const typing = document.querySelector('[data-key="search-input"]');
+  typing.value = 'reading w'; fire(typing, 'input'); await wait(200);
+  check('search: typing keeps the same box', document.querySelector('[data-key="search-input"]') === typing && document.activeElement === typing);
+  document.querySelector('[data-key="nav-stats"]')?.click(); await wait(200);
+  check('search: nav to the same page closes it', !document.querySelector('[data-key="search-input"]') && document.querySelector('#header h1')?.textContent !== 'Search');
+  location.hash = ''; await wait(300);
   // "!shelby!" in search: her theme, a welcome, and Undo.
   const lookBefore = window.__store.settings.look;
   document.querySelector('[data-key="search-open"]')?.click(); await wait(100);

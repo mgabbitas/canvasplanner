@@ -35,7 +35,7 @@ async function setDone(entry, done) {
   if (!item) return;
   if (done) before.set(entry.id, item);
   const now = Date.now();
-  const next = done ? { ...item, ...checkOffPatch(item, toLocalDate(now), toLocalDate(now), now) }
+  const next = done ? { ...item, ...checkOffPatch(item, toLocalDate(now), toLocalDate(now), now, { whole: !entry.part }) }
     : item.splitParts ? {
       ...item, manualDone: false, doneOn: null, partsDone: item.partsDone?.slice(0, -1).length ? item.partsDone.slice(0, -1) : null,
       splitDays: before.has(entry.id) ? before.get(entry.id).splitDays : item.splitDays,
@@ -126,7 +126,7 @@ function render() {
       ? el('p', { className: 'popup-late', 'data-key': 'popup-late' }, "It's past midnight. Today's due work is as late as it'll get. Go to bed.")
       : null,
     el('p', { className: 'popup-count', 'data-key': 'popup-count' },
-      [shown.length ? `${left} left today` : null, lateLeft ? `${lateLeft} to catch up` : null, doneCount ? `${doneCount} done today` : null]
+      [shown.length ? `${left} left today` : null, doneCount ? `${doneCount} done today` : null]
         .filter(Boolean).join(' · ')),
     ...list,
     el('button', { className: 'primary popup-open', onclick: () => openPlanner(), 'data-key': 'open-planner' }, 'Open planner'),

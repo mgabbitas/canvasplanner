@@ -39,6 +39,18 @@
   // ?text=120&font=lexend: text size and font (for screenshots).
   if (q.get('text') && store.settings) store.settings.textScale = Number(q.get('text'));
   if (q.get('font') && store.settings) store.settings.font = q.get('font');
+  // ?catchupmix: two overdue items picked for today and two closed in Canvas (shots of
+  // today's "From Catch up" group and the Closed in Canvas group).
+  if (q.has('catchupmix') && store.items) {
+    const nowMs = pinTo ?? Date.now();
+    const d = new Date(nowMs);
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const late = Object.values(store.items)
+      .filter((i) => i.dueAt && Date.parse(i.dueAt) < nowMs - 864e5 && !i.manualDone && !i.canvasDone && !i.hidden && !i.dismissed)
+      .sort((a, b) => Date.parse(b.dueAt) - Date.parse(a.dueAt));
+    late.slice(0, 2).forEach((i) => { i.plannedOn = today; });
+    late.slice(2, 4).forEach((i) => { i.canvasMissing = true; i.lockAt = new Date(Date.parse(i.dueAt) + 36e5).toISOString(); });
+  }
   // ?newtaboff: "Show the planner on new tabs" switched off (the nearly blank page).
   if (q.has('newtaboff') && store.settings) store.settings.newTabPlanner = false;
   if (q.has('holiday') && store.settings) store.settings.holidayLooks = true;

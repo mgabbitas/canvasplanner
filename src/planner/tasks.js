@@ -5,7 +5,6 @@ import { addDays, dateRange, planningWeek, weekday, workDueDate } from './dates.
 
 /** Task item ids: t<letters/digits>; repeat copies are <seriesId>-YYYYMMDD. */
 export const TASK_ID = /^[ts][a-z0-9]{1,24}(-\d{8})?$/;
-export const isTask = (item) => Boolean(item?.task);
 
 const KEEP_MISSED_DAYS = 14;
 const isDone = (item) => Boolean(item.manualDone || item.canvasDone); // as in plan.js

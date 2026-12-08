@@ -79,3 +79,8 @@ test('review invite: 10+ items done, the first one 14+ days ago', () => {
   assert.equal(reviewInviteDue(Array(12).fill(submitted), '2026-11-20'), false);
   assert.equal(reviewInviteDue([], '2026-11-20'), false);
 });
+
+test('days ahead: no "week done" while overdue work waits on Catch up', () => {
+  const p = { ...plan([day('2026-10-05'), day('2026-10-06')]), catchUp: { waiting: [{}] } };
+  assert.deepEqual(daysAhead(p), { days: 0, weekDone: false });
+});

@@ -100,4 +100,4 @@ export function sidebarVars(bg, { text = null, accent = null } = {}) {
 }
 
 /** A theme's sidebar color in dark mode: its light color sunk into the dark base. */
-export const darkSidebar = (light) => mix(light, '#16191d', 0.8);
+export const darkSidebar = (light, depth = 0.8) => mix(light, '#16191d', depth);

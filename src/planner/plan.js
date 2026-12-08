@@ -18,8 +18,14 @@ export const MAX_PARTS = 8;
  * The change that checks an item off today. A split item gets one more part done,
  * and is done once every part is.
  */
-export function checkOffPatch(item, today, partDay = today, nowMs = null) {
+export function checkOffPatch(item, today, partDay = today, nowMs = null, { whole = false } = {}) {
   // Finishing a whole item measures the time since you last opened it (see estimate.js).
+  // whole: an overdue split item is one row on Catch up, so its check finishes it.
+  if (whole && item.splitParts) {
+    const partsDone = [...(item.partsDone ?? [])];
+    while (partsDone.length < item.splitParts) partsDone.push(today);
+    return { partsDone, splitDays: null, manualDone: true, doneOn: today };
+  }
   if (!item.splitParts) {
     const measured = item.openedAt ? { openedAt: null, measuredMinutes: measuredMinutes(item.openedAt, nowMs) } : {};
     return { manualDone: true, doneOn: today, ...measured };
@@ -46,10 +52,12 @@ export function withoutDay(days, day) {
  * Days you chose for parts (splitDays, still inside the item's window) go to the first
  * parts; the rest are the planner's to place. Parts are renumbered by day afterwards.
  */
-function splitEntries(e) {
+function splitEntries(e, today) {
   const of = e.item.splitParts;
   if (!of || e.inClass) return [e];
   const per = Math.max(1, Math.ceil(e.minutes / of));
+  // Overdue: one row on Catch up with the time its remaining parts add up to.
+  if (e.dueDay && e.dueDay < today) return [{ ...e, minutes: per * (of - (e.item.partsDone?.length ?? 0)) }];
   const first = (e.item.partsDone?.length ?? 0) + 1;
   const chosen = (e.item.splitDays ?? []).filter((d) => e.lastDay && d >= e.firstDay && d <= e.lastDay).sort();
   const out = [];
@@ -182,6 +190,7 @@ export function plan({ items, settings, weekState = {}, now, shares = {}, lookup
   const closed = all
     .filter((i) => isActive(i, settings) && isClosed(i, nowMs))
     .map((i) => toEntry(i, settings, today, shares))
+    .filter((e) => !e.optional && !e.inClass)
     .sort((a, b) => (b.item.dueAt ?? '').localeCompare(a.item.dueAt ?? '') || a.id.localeCompare(b.id));
   // A missed repeat of one of your tasks just drops off (it isn't work to catch up on).
   // Items by id, to find a study task's exam (planNextWeek passes the full set).
@@ -232,7 +241,7 @@ export function plan({ items, settings, weekState = {}, now, shares = {}, lookup
   // In-class activities take no homework time: they sit on their class day at 0 min,
   // and past ones simply drop off (they aren't homework to catch up on).
   // A split item is planned as its remaining parts (see splitEntries).
-  const work = scoped.filter((e) => !e.inClass).flatMap(splitEntries)
+  const work = scoped.filter((e) => !e.inClass).flatMap((e) => splitEntries(e, today))
     // Next week's split item: only the parts you put on days this week are this week's
     // (planNextWeek plans the rest).
     .filter((e) => !e.part || e.workDay <= week.end || e.pulledIn || (e.movedTo && e.movedTo <= week.end));
@@ -453,7 +462,13 @@ export function plan({ items, settings, weekState = {}, now, shares = {}, lookup
     behind,
     days,
     overdue, // all of it, picked for today (doToday) or not
-    overdueMinutes: sum(overdue),
+    // What waits on the Catch up page: overdue not picked for today (count; closed items
+    // can't be done, so they don't count, but they keep the page in the sidebar: any).
+    catchUp: (() => {
+      const waiting = overdue.filter((e) => !e.doToday);
+      // count: the sidebar's number; any: whether Catch up shows there at all.
+      return { waiting, waitingMinutes: sum(waiting), count: waiting.length, any: overdue.length + closed.length > 0 };
+    })(),
     overflow,
     overflowMinutes: sum(overflow),
     atRisk,

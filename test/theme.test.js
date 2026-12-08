@@ -63,3 +63,13 @@ test('Shelby: her exact pinks by default; Easier-to-read text deepens them to 4.
   const side = sidebarFor('shelby', { readableText: true }, false);
   assert.ok(contrast(side['--side-text'], side['--side-bg']) >= 4.5);
 });
+
+test('lists kept in step: every pickable theme and every font validates', async () => {
+  const { THEMES } = await import('../src/ui/theme.js');
+  const { FONTS } = await import('../src/ui/fonts.js');
+  const { FONT_KEYS } = await import('../src/storage/schema.js');
+  for (const k of Object.keys(THEMES).filter((x) => THEMES[x].pick)) {
+    assert.equal(validateSettings({ ...DEFAULT_SETTINGS, look: k }).look, k, k);
+  }
+  assert.deepEqual(FONTS.map((f) => f[0]), FONT_KEYS);
+});

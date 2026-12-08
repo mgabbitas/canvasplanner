@@ -14,6 +14,7 @@ export function daysAhead(p) {
   const none = { days: 0, weekDone: false };
   if (!today || homework(today.items).length) return none;
   if (!p.doneToday.count && !p.done.length) return none; // nothing done yet: not "ahead", just empty
+  if (p.catchUp?.waiting.length) return none; // overdue work waiting on Catch up: not ahead
   let days = 0;
   for (const d of p.days) {
     if (d.date <= p.today || d.blocked) continue;

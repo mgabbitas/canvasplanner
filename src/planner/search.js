@@ -17,7 +17,8 @@ export function searchItems({ items, settings, query, finished = false, descript
   const words = fold(query).split(/\s+/).filter(Boolean);
   if (!words.length) return { entries: [], total: 0 };
   const today = toLocalDate(now);
-  const due = (i) => (i.dueAt ? Date.parse(i.dueAt) : Infinity);
+  // No due date: last either way (latest for unfinished, earliest for finished).
+  const due = (i) => (i.dueAt ? Date.parse(i.dueAt) : finished ? -Infinity : Infinity);
   const found = (Array.isArray(items) ? items : Object.values(items ?? {}))
     .filter((i) => !i.hidden && settings.courses?.[i.courseId]?.include !== false && isDone(i) === finished)
     .filter((i) => {

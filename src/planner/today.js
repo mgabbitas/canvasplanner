@@ -18,8 +18,7 @@ export function todaySummary({ items, settings, weekState = {}, now, courses = {
     .sort((a, b) => Number(b.overdue) - Number(a.overdue)
       || (a.overdue ? (b.gradeShare ?? 0) - (a.gradeShare ?? 0) : 0)
       || dueTime(a) - dueTime(b) || a.id.localeCompare(b.id));
-  const waiting = p.overdue.filter((e) => !e.doToday);
-  return { date: p.today, remaining, doneCount: p.doneToday.count, overdueLeft: waiting.length + p.closed.length };
+  return { date: p.today, remaining, doneCount: p.doneToday.count, overdueLeft: p.catchUp.count };
 }
 
 /** Badge text: today's remaining required count, or nothing when there's none. */

@@ -39,3 +39,9 @@ test('badge leaves out extra credit', () => {
   assert.equal(badgeText({ remaining: [{ optional: true }] }), '');
   assert.equal(badgeText({ remaining: [{ optional: true }, { optional: false }] }), '1');
 });
+
+test('today: overdueLeft counts open overdue work, not closed items', () => {
+  const late = item({ dueAt: '2026-10-01T23:59:00-06:00' });
+  const closed = item({ dueAt: '2026-09-28T23:59:00-06:00', lockAt: '2026-09-30T23:59:00-06:00', canvasMissing: true });
+  assert.equal(todaySummary({ items: [late, closed], settings: S, now }).overdueLeft, 1);
+});

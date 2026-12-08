@@ -1,5 +1,6 @@
 // Merge one course's freshly synced items into the stored item map. Pure.
 import { USER_FIELD_DEFAULTS } from './defaults.js';
+import { toLocalDate } from '../planner/dates.js';
 
 const USER_FIELDS = Object.keys(USER_FIELD_DEFAULTS);
 
@@ -19,7 +20,12 @@ export function mergeCourse(storedItems, courseId, freshItems) {
     const user = {};
     for (const f of USER_FIELDS) user[f] = old && f in old ? old[f] : USER_FIELD_DEFAULTS[f];
     let prevDueAt = old?.prevDueAt ?? null;
-    if (old && old.dueAt !== fresh.dueAt) prevDueAt = old.dueAt;
+    if (old && old.dueAt !== fresh.dueAt) {
+      prevDueAt = old.dueAt;
+      // A day you moved it to that's now after its due date isn't a choice anymore (it
+      // would otherwise read as "Do today" from Catch up once the new date passes).
+      if (user.plannedOn && fresh.dueAt && user.plannedOn > toLocalDate(fresh.dueAt)) user.plannedOn = null;
+    }
     out[fresh.id] = { ...fresh, ...user, prevDueAt, hidden: false };
   }
   for (const [id, item] of Object.entries(storedItems)) {

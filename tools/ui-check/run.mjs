@@ -197,16 +197,22 @@ if (process.argv.includes('--screenshot')) {
     ['shelby', '', '1400,1000', '?look=shelby'], ['shelby-readable', '', '1400,1000', '?look=shelby&readable'], ['shelby-narrow', '', '700,1000', '?look=shelby&mode=dark'],
     ['shelby-appearance', 'settings/appearance', '1400,1400', '?look=shelby&shelby'], ['shelby-catchup', 'catchup', '1400,1000', '?look=shelby'],
     ['custom-sidebar', 'settings/appearance', '1400,1400', '?look=custom&sidebar=%23243b6b'], ['forest-dark', '', '1400,1000', '?look=forest&mode=dark'],
-    ['catchup', 'catchup', '1400,1000'], ['catchup-dark', 'catchup', '1400,1000', '?mode=dark'], ['catchup-narrow', 'catchup', '700,1000']]) {
+    ['catchup', 'catchup', '1400,1000'], ['catchup-dark', 'catchup', '1400,1000', '?mode=dark'], ['catchup-narrow', 'catchup', '700,1000'],
+    ['catchup-mix', 'catchup', '1400,2400', '?catchupmix'], ['this-dotoday', '', '1400,1000', '?catchupmix'],
+    ['appearance-narrow-130', 'settings/appearance', '700,1600', '?text=130']]) {
     if (only && !only.includes(name)) continue;
+    // The text-size and font matrix (40-odd shots) only with --matrix or when named.
+    if (!only && /^(text|font)-/.test(name) && !process.argv.includes('--matrix')) continue;
     const file = join(REPO, 'web-ext-artifacts', `ui-${name}.png`);
     await new Promise((r) => firefox(['--screenshot', file, '--window-size', size, `${base}${query ?? ''}#${hash}`]).on('exit', r));
     console.log(`Screenshot: ${file}`);
   }
   const formShot = join(REPO, 'web-ext-artifacts', 'ui-taskform.png');
-  if (!only || only.includes('taskform')) await new Promise((r) => firefox(['--screenshot', formShot, '--window-size', '1400,1000',
-    `http://127.0.0.1:${server.address().port}/src/ui/taskform-shot.html`]).on('exit', r));
-  console.log(`Screenshot: ${formShot}`);
+  if (!only || only.includes('taskform')) {
+    await new Promise((r) => firefox(['--screenshot', formShot, '--window-size', '1400,1000',
+      `http://127.0.0.1:${server.address().port}/src/ui/taskform-shot.html`]).on('exit', r));
+    console.log(`Screenshot: ${formShot}`);
+  }
   for (const [name, query] of [['review', ''], ['review-dark', '?mode=dark']]) {
     if (only && !only.includes(name)) continue;
     const file = join(REPO, 'web-ext-artifacts', `ui-${name}.png`);

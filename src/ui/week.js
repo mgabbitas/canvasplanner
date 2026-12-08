@@ -19,7 +19,7 @@ export const hueOf = (date) => {
 export function renderBanners(p) {
   const out = [];
   const target = dayLabel(p.week.cutoff, { weekday: 'long' });
-  // Overdue work needs no banner: the Catch up group and the header already say it.
+  // Overdue work needs no banner: today's Catch up line says it.
   const workLeft = p.days.some((d) => required(d.items).some((e) => e.behind)) || p.overflow.length || p.atRisk.length;
   // With the "don't fit" banner below, this one only adds to the stack.
   if (p.behind && workLeft && !p.atRisk.length) {
@@ -38,7 +38,7 @@ export function renderBanners(p) {
       // Same rule as the day: work you moved there yourself doesn't count as over.
       .map((d) => `${dayLabel(d.date, { weekday: 'short' })} +${minutesLabel(d.load - d.chosenMinutes - d.capacity)}`);
     out.push(el('div', { className: 'banner bad' },
-      `${plural(p.atRisk.length, 'item')} (${minutesLabel(p.atRiskMinutes)}) don't fit in your hours before they're due`,
+      `${plural(p.atRisk.length, 'item')} (${minutesLabel(p.atRiskMinutes)}) ${p.atRisk.length === 1 ? "doesn't fit in your hours before it's" : "don't fit in your hours before they're"} due`,
       over.length ? `, so ${over.length === 1 ? 'a day goes' : 'some days go'} over: ${over.join(', ')}. Move something, or give ${over.length === 1 ? 'that day' : 'those days'} more time.` : '.'));
   }
   return out;
@@ -274,11 +274,9 @@ function aheadCard({ entry, date, today, finished }) {
 /** "5 overdue · 3h → Catch up": overdue work not on today, as one line (null when none). */
 function catchUpLine() {
   const p = app.thisWeekPlan;
-  const open = p.overdue.filter((e) => !e.doToday);
-  const parts = [];
-  if (open.length) parts.push(`${open.length} overdue · ${minutesLabel(sumMinutes(open))}`);
-  if (p.closed.length) parts.push(`${p.closed.length} closed in Canvas`);
-  if (!parts.length) return null;
+  const { waiting, waitingMinutes } = p.catchUp;
+  if (!waiting.length) return null;
+  const parts = [`${waiting.length} overdue · ${minutesLabel(waitingMinutes)}`];
   return el('a', {
     href: '#catchup', className: 'catchup-line', 'data-key': 'catchup-line',
     onclick: (e) => { e.preventDefault(); location.hash = 'catchup'; },
@@ -322,7 +320,7 @@ function renderDay(day, today, kind, { upNext = false, ahead = null } = {}) {
     ahead ? aheadCard(ahead) : null,
     catchUp.length ? el('div', { className: 'class-group catch-up', 'data-key': 'catch-up' },
       el('div', { className: 'class-head' },
-        el('span', { className: 'class-name' }, 'Catch up'),
+        el('span', { className: 'class-name' }, 'From Catch up'),
         el('span', { className: 'muted' }, `${itemCount(catchUp)} · ${minutesLabel(sumMinutes(catchUp))} overdue`)),
       el('ul', { className: 'items' }, catchUp.map((e) => itemRow(e, kind, { upNext: e.id === nextId })))) : null,
     ordered.length || catchUp.length || waiting

@@ -1,4 +1,5 @@
-// New-tab planner page. Views by URL hash: '' this week, #next, #stats, #settings[/tab].
+// New-tab planner page. Views by URL hash: '' this week, #next, #catchup, #stats,
+// #class/<id>, #settings[/tab]. Search (search.js) can stand in for any but Settings.
 // All Canvas text goes in via textContent (see dom.js), never innerHTML. The pieces
 // live in app.js (state), shell.js, week.js, items.js, settings.js and statsview.js.
 import '../browser.js';
@@ -97,6 +98,10 @@ function render() {
     fill('banners', []);
     fill('days', renderSettings(settingsContext()));
     fill('extras', []);
+  } else if (searching() && !firstRun()) {
+    fill('banners', []);
+    fill('days', renderSearchResults());
+    fill('extras', []);
   } else if (v === 'stats') {
     fill('banners', []);
     fill('days', renderStats({ state: app.state, saveState, courseName, finishDay, openLog: (i) => openLog(i) }));
@@ -108,10 +113,6 @@ function render() {
   } else if (firstRun()) {
     fill('banners', []);
     fill('days', [renderWelcome()]);
-    fill('extras', []);
-  } else if (searching() && v !== 'settings') {
-    fill('banners', []);
-    fill('days', renderSearchResults());
     fill('extras', []);
   } else if (v === 'catchup') {
     fill('banners', []);

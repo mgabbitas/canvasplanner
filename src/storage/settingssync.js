@@ -110,6 +110,7 @@ export function fromSyncPayload(raw, local) {
     courses: sameSchool ? m.settings.courses : local.settings.courses,
     syncSettings: local.settings.syncSettings,
     reviewAsked: m.settings.reviewAsked === true || local.settings.reviewAsked,
+    shelbyUnlocked: m.settings.shelbyUnlocked === true || local.settings.shelbyUnlocked,
   });
   const out = { settings, settingsSyncedAt: m.at };
   if (!host && school) out.canvas = { host: school };

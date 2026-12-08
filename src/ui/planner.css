@@ -404,7 +404,8 @@ nav.subtabs .tab.active { background: var(--accent-soft); color: var(--accent); 
 .settings .row .field { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 0; border: none; font-size: 0.8125rem; }
 .settings .label { margin: 16px 0 6px; font-size: 0.875rem; font-weight: 500; }
 .settings input[type=number] { width: 84px; }
-@media (max-width: 640px) {
+.settings .field:has(.theme-cards, .font-cards) { align-items: start; }
+@media (max-width: 760px) {
   .settings .field { grid-template-columns: 1fr; }
   .settings .field small { grid-column: 1; }
   .settings .check { grid-template-columns: auto minmax(0, 1fr); }
@@ -588,11 +589,11 @@ ul.suggestions li:first-child { border-top: none; }
 /* Today: overdue work not on today, as one line to the Catch up page. */
 .catchup-line {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px;
-  margin: 12px 0 4px; padding: 8px 12px; border-radius: 8px; background: var(--bad-bg); color: var(--bad-text);
+  margin: 12px 0 4px; padding: 8px 12px; border-radius: 8px; background: var(--surface-2); color: var(--muted);
   font-size: 0.8125rem; text-decoration: none;
 }
 .catchup-line:hover .catchup-go { text-decoration: underline; }
-.catchup-go { font-weight: 600; white-space: nowrap; }
+.catchup-go { font-weight: 600; white-space: nowrap; color: var(--accent); }
 button.on-today { color: var(--good); border-color: currentColor; }
 .ahead { margin: 10px 0 4px; display: grid; gap: 6px; justify-items: start; }
 .ahead p { margin: 0; }
@@ -840,7 +841,6 @@ dialog.task-dialog::backdrop { background: rgba(10, 14, 20, 0.45); }
 .whats-new { margin-bottom: 10px; border-left: 4px solid var(--accent); }
 .whats-new-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .whats-new h2 { font-size: 1rem; }
-.whats-new-older { font-size: 0.875rem; margin: 10px 0 0; }
 .whats-new ul { margin: 8px 0 4px; padding-left: 20px; display: grid; gap: 3px; font-size: 0.875rem; }
 .toast-celebrate { font-weight: 700; margin-bottom: 6px; }
 .toast-review {
@@ -914,6 +914,6 @@ dialog.task-dialog::backdrop { background: rgba(10, 14, 20, 0.45); }
 .gneed select { padding: 2px 4px; font-size: 0.8125rem; }
 
 /* Shelby: hot pink headings and a pink line under the page title, as in her theme. */
-:root[data-look="shelby"] :is(h1, h2, .day-head h2, .class-name) { color: var(--heading); }
+:root[data-look="shelby"] :is(#header, main) :is(h1, h2, .day-head h2, .class-name) { color: var(--heading); }
 :root[data-look="shelby"] #header { padding-bottom: 14px; border-bottom: 2px solid var(--rule); }
 :root[data-look="shelby"] .panel { box-shadow: 0 2px 8px rgb(255 0 136 / 0.08); }

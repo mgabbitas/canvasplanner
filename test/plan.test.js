@@ -1,7 +1,7 @@
 process.env.TZ = 'America/Denver';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { plan, planNextWeek, classEntries } from '../src/planner/plan.js';
+import { plan, planNextWeek, classEntries, checkOffPatch } from '../src/planner/plan.js';
 import { DEFAULT_SETTINGS as S, USER_FIELD_DEFAULTS } from '../src/storage/defaults.js';
 import { normalizeAssignment } from '../src/sync/normalize.js';
 import { mergeCourse } from '../src/storage/merge.js';
@@ -216,7 +216,8 @@ test('overdue items wait on the Catch up page; Do today puts them on today', () 
   const late = mk({ due: '2026-09-29', minutesOverride: 20 });
   const p = run([late], { now: '2026-09-30 08:00' });
   assert.deepEqual(p.overdue.map((e) => e.id), [late.id]);
-  assert.equal(p.overdueMinutes, 20);
+  assert.equal(p.catchUp.waitingMinutes, 20);
+  assert.equal(p.catchUp.count, 1);
   assert.equal(dateOf(p, late.id), null);
   assert.equal(p.overdue[0].doToday, false);
   const picked = run([{ ...late, plannedOn: '2026-09-30' }], { now: '2026-09-30 08:00' });
@@ -827,4 +828,34 @@ test('split item due next week: parts you put on days this week show this week, 
   const both = { ...exam, splitDays: ['2026-10-02', '2026-10-03'] };
   assert.equal(plan({ items: [both], settings: S, weekState: {}, now }).days.flatMap((d) => d.items).length, 2);
   assert.equal(planNextWeek({ items: [both], settings: S, weekState: {}, now }).days.flatMap((d) => d.items).length, 0);
+});
+
+test('Catch up: closed items most recently due first; an overdue split item is one row with what is left', () => {
+  const older = mk({ due: '2026-09-10 23:59', lockAt: iso('2026-09-12 23:59'), canvasMissing: true });
+  const newer = mk({ due: '2026-09-20 23:59', lockAt: iso('2026-09-22 23:59'), canvasMissing: true });
+  assert.deepEqual(run([older, newer]).closed.map((e) => e.id), [newer.id, older.id]);
+  const split = mk({ due: '2026-09-25', minutesOverride: 90, splitParts: 3, partsDone: ['2026-09-23'] });
+  const p = run([split]);
+  assert.equal(p.overdue.length, 1);
+  assert.equal(p.overdue[0].part, undefined);
+  assert.equal(p.overdue[0].minutes, 60); // 2 of 3 parts left
+  assert.equal(p.catchUp.count, 1);
+});
+
+test('Catch up: closed extra credit stays off it; picking everything keeps the page (any) with count 0', () => {
+  const ec = mk({ title: 'Extra Credit Reflection', due: '2026-09-20 23:59', lockAt: iso('2026-09-22 23:59'), canvasMissing: true });
+  assert.equal(run([ec]).closed.length, 0);
+  const late = mk({ due: '2026-09-25', plannedOn: '2026-09-28' });
+  const p = run([late]);
+  assert.equal(p.overdue[0].doToday, true);
+  assert.equal(p.catchUp.count, 0);
+  assert.equal(p.catchUp.any, true);
+});
+
+test('checkOffPatch whole: an overdue split item finishes in one check', () => {
+  const item = { ...mk({ splitParts: 3, partsDone: ['2026-09-23'], splitDays: ['2026-10-01'] }) };
+  const patch = checkOffPatch(item, '2026-09-28', '2026-09-28', null, { whole: true });
+  assert.equal(patch.manualDone, true);
+  assert.equal(patch.partsDone.length, 3);
+  assert.equal(patch.splitDays, null);
 });

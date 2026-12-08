@@ -110,8 +110,7 @@ export function applyTheme(settings, date = toLocalDate(Date.now()), preview = n
   if (settings.font && settings.font !== 'system') root.dataset.font = settings.font;
   else delete root.dataset.font;
   for (const name of PALETTE_VARS) root.style.removeProperty(name);
-  const vars = look === 'neon' ? neonVars(settings) : look === 'shelby' ? shelbyVars(settings)
-    : THEMES[look]?.vars ?? (colors ? palette(colors, dark) : accentVars(ACCENT_COLORS[settings.accent] ?? ACCENT_COLORS.blue, dark));
+  const vars = lookVars(look, settings, dark);
   const side = sidebarFor(look, settings, dark, vars['--accent']);
   for (const [name, value] of Object.entries({ ...vars, ...side })) root.style.setProperty(name, value);
   if (side) root.dataset.side = ''; else delete root.dataset.side;
@@ -155,6 +154,14 @@ export function neonVars(settings) {
 const PALETTE_VARS = ['--bg', '--surface', '--surface-2', '--border', '--bar', '--text', '--muted', '--accent', '--accent-soft', '--on-accent', '--glow', '--glow-2', '--glow-2-soft', '--track', '--haze-1', '--haze-2',
   '--heading', '--rule', '--side-bg', '--side-text', '--side-muted', '--side-hover', '--side-active-bg', '--side-accent', '--side-on-accent', '--side-surface', '--side-border'];
 
+/** A theme's color variables (neon and Shelby have their own; others come from tint + accent). */
+export function lookVars(look, settings, dark) {
+  if (look === 'neon') return neonVars(settings);
+  if (look === 'shelby') return shelbyVars(settings);
+  const colors = lookColors(look, settings);
+  return THEMES[look]?.vars ?? (colors ? palette(colors, dark) : accentVars(ACCENT_COLORS[settings.accent] ?? ACCENT_COLORS.blue, dark));
+}
+
 /**
  * A theme's sidebar color, as sidebar variables (null: the sidebar is a plain card, as
  * in Plain and Neon). Color themes get a soft tint of their own color; Custom uses
@@ -165,12 +172,12 @@ export function sidebarFor(look, settings, dark, accent) {
     return sidebarVars(THEMES.shelby.sidebar, settings.readableText ? { text: '#5c0b35', accent: '#5c0b35' } : { text: '#ffffff', accent: '#ffffff' });
   }
   if (look === 'custom') {
-    const c = settings.customSidebar ?? '#eef2f8';
+    const c = settings.customSidebar;
     return sidebarVars(dark ? darkSidebar(c) : c, { accent });
   }
   const tint = THEMES[look]?.tint;
   if (!tint || look === 'neon') return null;
-  return sidebarVars(dark ? mix(tint, '#16191d', 0.84) : mix(tint, '#ffffff', 0.8), { accent });
+  return sidebarVars(dark ? darkSidebar(tint, 0.84) : mix(tint, '#ffffff', 0.8), { accent });
 }
 
 /**
