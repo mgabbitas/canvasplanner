@@ -704,6 +704,9 @@ dialog.task-dialog::backdrop { background: rgba(10, 14, 20, 0.45); }
 .text-size-a.small { font-size: 0.75rem; }
 .text-size-a.big { font-size: 1.25rem; }
 .text-size output { min-width: 3.5em; font-variant-numeric: tabular-nums; }
+/* The slider's sample line: the size to come while dragging (px, set in settings.js). */
+.settings .field .text-size-sample { grid-column: 2; margin: 2px 0 0; color: var(--muted); line-height: 1.3; }
+@media (max-width: 760px) { .settings .field .text-size-sample { grid-column: 1; } }
 .font-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .font-card { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); text-align: left; }
 .font-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }

@@ -421,6 +421,17 @@ async function run() {
     && !!document.querySelector('[data-key="day-0"].off') && document.querySelector('[data-key="cap-0"]').disabled);
   check('week: advanced closed', !document.querySelector('[data-key="adv-week"]').open);
   await go('#settings/appearance');
+  // Text size: dragging sizes only the sample (the sizeSlider stays put); letting go applies it.
+  const sizeSlider = document.querySelector('[data-key="text-size"]');
+  const sizeSliderX = sizeSlider.getBoundingClientRect().left;
+  sizeSlider.value = '125'; fire(sizeSlider, 'input'); await wait(100);
+  check('text size: dragging leaves the page size alone', getComputedStyle(document.documentElement).fontSize === '16px'
+    && sizeSlider.getBoundingClientRect().left === sizeSliderX && document.querySelector('[data-key="text-size-sample"]').style.fontSize === '18.75px',
+  getComputedStyle(document.documentElement).fontSize);
+  fire(sizeSlider, 'change'); await wait(200);
+  check('text size: letting go applies and saves it', window.__store.settings.textScale === 125 && getComputedStyle(document.documentElement).fontSize === '20px');
+  document.querySelector('[data-key="text-size-reset"]').click(); await wait(200);
+  check('text size: Reset', window.__store.settings.textScale === 100 && getComputedStyle(document.documentElement).fontSize === '16px');
   document.querySelector('[data-key="theme-dark"]').click(); await wait(200);
   check('theme dark', document.documentElement.dataset.theme === 'dark');
   document.querySelector('[data-key="accent-teal"]').click(); await wait(200);

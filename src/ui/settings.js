@@ -397,10 +397,18 @@ function toggleField(ctx, key, label, hint, { checked = ctx.state.settings[key],
     el('span', {}, label), hint ? el('small', {}, hint) : null);
 }
 
-/** Text size: a slider from 85% to 130%. Dragging previews it; letting go saves it. */
+/**
+ * Text size: a slider from 90% to 130%. Dragging sizes only a sample line (resizing the
+ * whole page mid-drag moved the slider under the pointer); letting go applies and saves it.
+ */
 function textSizeField(ctx) {
   const s = ctx.state.settings;
   const out = el('output', { className: 'muted', 'data-key': 'text-size-value' }, `${s.textScale}%`);
+  // Sized in px from the browser's 16 px, not rem, so it shows the new size before it applies.
+  const sample = el('p', { className: 'text-size-sample', 'data-key': 'text-size-sample', 'aria-hidden': 'true' },
+    'Week 4 Reading: how your assignments will look');
+  const showSample = (v) => { sample.style.fontSize = `${(15 * v) / 100}px`; };
+  showSample(s.textScale);
   return el('div', { className: 'field' }, el('span', { id: 'text-size-label' }, 'Text size'),
     el('div', { className: 'text-size' },
       el('span', { className: 'text-size-a small', 'aria-hidden': 'true' }, 'A'),
@@ -409,13 +417,15 @@ function textSizeField(ctx) {
         'aria-valuetext': `${s.textScale}%`,
         oninput: (e) => {
           out.textContent = `${e.target.value}%`;
-          document.documentElement.style.setProperty('--text-scale', String(e.target.value / 100));
+          e.target.setAttribute('aria-valuetext', `${e.target.value}%`);
+          showSample(Number(e.target.value));
         },
         onchange: (e) => updateSettings(ctx, { textScale: Number(e.target.value) }),
       }),
       el('span', { className: 'text-size-a big', 'aria-hidden': 'true' }, 'A'),
       out,
-      s.textScale !== 100 ? el('button', { className: 'link', 'data-key': 'text-size-reset', onclick: () => updateSettings(ctx, { textScale: 100 }) }, 'Reset') : null));
+      s.textScale !== 100 ? el('button', { className: 'link', 'data-key': 'text-size-reset', onclick: () => updateSettings(ctx, { textScale: 100 }) }, 'Reset') : null),
+    sample);
 }
 
 /** Font: one card per font, its name written in it. */
