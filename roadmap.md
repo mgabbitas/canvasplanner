@@ -62,6 +62,8 @@ Built (each its own commit, tests and check:ui passing):
 4. **Sidebar color per theme** (soft tint of each color theme, light and dark; Plain and Neon unchanged), **Custom sidebar picker**.
 5. **Shelby theme**: always light, her BetterCampus pinks exactly; hidden until "!shelby!" is typed in search ("Welcome, Shelby!!" toast with Undo; stays in the theme list after). "Easier-to-read text" toggle (only with Shelby) deepens the pinks to 4.5:1.
 
+**Status 2026-12-08 (overnight): built and reviewed, not released.** Four review agents ran (bug hunt, design review of every surface, code quality, from-scratch new-user review). All bugs and most design findings fixed in cbfe4c4 (243 tests, check:ui all passing, lint clean). Biggest change from review: one Catch up count everywhere (open overdue work not on today; closed items don't count), today's line grey instead of red. Five small design calls left for Michael and the whole from-scratch / big-update write-up are in `review-2026-12-08.md` (not committed; read it together). Nothing pushed.
+
 Not done yet for release: version bump, What's new 1.9 entry (src/ui/notes.js), README changelog line, STORE.md notes and new store shots, Chromium check, the release steps in CLAUDE.md. Michael's checks: the Catch up flow on a real account with overdue work; Shelby's own install (does her overdue now land on Catch up?); the popup's real size at 130% text.
 
 **Showcase 2026-12-09** (student showcase, students and faculty; live demo on Michael's laptop plus people installing). Release the new things first.
