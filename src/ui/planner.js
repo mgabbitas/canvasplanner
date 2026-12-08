@@ -168,7 +168,7 @@ searchCodes['!shelby!'] = () => {
   const before = app.state.settings.look;
   saveState({ settings: { ...app.state.settings, shelbyUnlocked: true, look: 'shelby' } });
   showToast({
-    message: 'Welcome, Shelby!! 💗 Your theme is on, and it\'s in Settings → Appearance now.',
+    message: 'Welcome, Shelby!! 😄 Your theme is on, and it\'s in Settings → Appearance now.',
     actions: before === 'shelby' ? [] : [{ label: 'Undo', onclick: () => saveState({ settings: { ...app.state.settings, look: before } }) }],
   });
 };

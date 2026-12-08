@@ -42,22 +42,40 @@ function chart(s, color) {
     points: h.map((p) => `${x(p.date)},${y(p.percent)}`).join(' '),
     fill: 'none', stroke: color, 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke', 'stroke-linejoin': 'round',
   }));
-  // Points as HTML on top (round at any width), with a hover target bigger than the dot.
-  const points = h.map((p, i) => {
-    const more = p.titles.length > 1 ? ` and ${plural(p.titles.length - 1, 'more')}` : '';
-    return el('span', {
-      className: `gpt${i === h.length - 1 ? ' last' : ''}`,
-      style: `left:${x(p.date)}%;top:${y(p.percent)}%`,
-      title: `${dayLabel(p.date, short)}: ${fmt(p.percent)} after ${p.titles[0]}${more}`,
-    });
-  });
+  // Points as HTML on top (round at any width). Pointing anywhere over the chart picks
+  // the nearest graded day and says it in the line under the chart, at once (a native
+  // tooltip waits a second and needs a hit on an 8 px dot).
+  const points = h.map((p, i) => el('span', {
+    className: `gpt${i === h.length - 1 ? ' last' : ''}`,
+    style: `left:${x(p.date)}%;top:${y(p.percent)}%`,
+  }));
+  const say = (p) => {
+    const more = p.titles.length > 1 ? `, and ${p.titles.length - 1} more` : '';
+    return `${dayLabel(p.date, short)}: ${fmt(p.percent)} after ${p.titles[0]}${more}`;
+  };
+  const readout = el('p', { className: 'gread muted', 'aria-hidden': 'true' }, say(h.at(-1)));
+  const show = (i) => {
+    points.forEach((pt, j) => pt.classList.toggle('on', j === i));
+    readout.textContent = say(h[i]);
+  };
+  const onMove = (e) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const at = ((e.clientX - box.left) / box.width) * 100;
+    let best = 0;
+    h.forEach((p, i) => { if (Math.abs(x(p.date) - at) < Math.abs(x(h[best].date) - at)) best = i; });
+    show(best);
+  };
   const lowest = h.reduce((a, p) => (p.percent < a.percent ? p : a));
   const text = `Grade over time: ${fmt(h[0].percent)} on ${dayLabel(first, short)}, now ${fmt(h.at(-1).percent)}; lowest ${fmt(lowest.percent)} on ${dayLabel(lowest.date, short)}.`;
   return el('div', { className: 'gchart' },
     el('span', { className: 'visually-hidden' }, text),
     el('div', { className: 'gy', 'aria-hidden': 'true' }, el('span', {}, `${hi}%`), el('span', {}, `${lo}%`)),
-    el('div', { className: 'gplot', style: `--course:${color}` }, line, ...points),
+    el('div', {
+      className: 'gplot', style: `--course:${color}`, 'data-key': 'gplot',
+      onpointermove: onMove, onpointerleave: () => show(h.length - 1),
+    }, line, ...points),
     el('div', { className: 'gx', 'aria-hidden': 'true' }, el('span', {}, dayLabel(first, short)), el('span', {}, dayLabel(h.at(-1).date, short))),
+    readout,
   );
 }
 

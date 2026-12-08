@@ -193,7 +193,7 @@ if (process.argv.includes('--screenshot')) {
     ['text-130-search', '', '700,1000', '?text=130&search=day'], ['text-130-stats', 'stats', '1400,1700', '?text=130'],
     ...[90, 100, 115, 130].flatMap((t) => [[`text-${t}-menu`, '', '1400,1000', `?text=${t}&click=menu-`], [`text-${t}-taskform`, '', '1400,1000', `?text=${t}&click=add-task`], [`text-${t}-popup-page`, '', '700,1000', `?text=${t}&click=menu-&mode=dark`]]),
     ['text-90-settings', 'settings/appearance', '1400,1400', '?text=90'],
-    ...['atkinson', 'lexend', 'nunito', 'lora'].map((f) => [`font-${f}`, '', '1400,1000', `?font=${f}&text=120`]),
+    ...['lexend', 'opendyslexic', 'comic', 'lora', 'mono'].map((f) => [`font-${f}`, '', '1400,1000', `?font=${f}&text=120`]),
     ['shelby', '', '1400,1000', '?look=shelby'], ['shelby-readable', '', '1400,1000', '?look=shelby&readable'], ['shelby-narrow', '', '700,1000', '?look=shelby&mode=dark'],
     ['shelby-appearance', 'settings/appearance', '1400,1400', '?look=shelby&shelby'], ['shelby-catchup', 'catchup', '1400,1000', '?look=shelby'],
     ['custom-sidebar', 'settings/appearance', '1400,1400', '?look=custom&sidebar=%23243b6b'], ['forest-dark', '', '1400,1000', '?look=forest&mode=dark'],

@@ -912,7 +912,14 @@ dialog.task-dialog::backdrop { background: rgba(10, 14, 20, 0.45); }
 .gline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .gpt { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; }
 .gpt::after { content: ''; position: absolute; left: 4px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--course); box-shadow: 0 0 0 2px var(--surface); opacity: 0; }
-.gpt:hover::after, .gpt.last::after { opacity: 1; }
+.gpt.last::after { opacity: 1; }
+.gpt.on::after { opacity: 1; width: 10px; height: 10px; left: 3px; top: 3px; box-shadow: 0 0 0 3px var(--surface); }
+.gplot { cursor: crosshair; }
+/* The graded day you're pointing at (the latest otherwise). Two lines held, so it never jumps. */
+.gread {
+  grid-column: 2; margin: 6px 0 0; font-size: 0.8125rem; line-height: 1.35; min-height: 2.7em;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
 .gneed { font-size: 0.875rem; }
 .gneed select { padding: 2px 4px; font-size: 0.8125rem; }
 

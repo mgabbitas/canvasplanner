@@ -266,6 +266,8 @@ test('appearance: text size clamped to 90-130 in steps of 5; unknown fonts fall 
   assert.equal(v({ font: 'lexend' }).font, 'lexend');
   assert.equal(v({ font: 'Comic Sans' }).font, 'system');
   assert.equal(v({ font: 'oswald' }).font, 'system'); // dropped in 1.9 before release
+  assert.equal(v({ font: 'atkinson' }).font, 'system');
+  assert.equal(v({ font: 'opendyslexic' }).font, 'opendyslexic');
   assert.equal(v({ customSidebar: 'red' }).customSidebar, DEFAULT_SETTINGS.customSidebar);
   assert.equal(v({ shelbyUnlocked: 'yes' }).shelbyUnlocked, false);
   assert.equal(v({ look: 'shelby' }).look, 'shelby');

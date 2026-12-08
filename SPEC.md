@@ -389,9 +389,12 @@ Catch up and today (the page and group say it); search and class rows get the ch
   only cue (class name always shown).
 - Text size and font (decided 2026-12-08, Settings → Appearance): a slider from 90% to
   130% in steps of 5 (every font size, icon, the sidebar and menus are in `rem`, so they
-  grow together; the root is 16px × the scale), and a font: System, Atkinson
-  Hyperlegible, Lexend, Nunito or Lora (bundled woff2, SIL OFL, Latin subset, never
-  fetched; Oswald and Georgia were cut 2026-12-08 as too many). Both apply to the planner and the popup.
+  grow together; the root is 16px × the scale), and a font: System, Lexend,
+  OpenDyslexic, Comic Neue, Lora or Courier Prime (bundled woff2, SIL OFL, Latin subset,
+  never fetched). Picked 2026-12-08 for variety (Atkinson, Nunito, Oswald and Georgia
+  looked too alike; a saved one falls back to System). No dyslexia font is proven to
+  help (studies of OpenDyslexic found no gain over a plain sans-serif); it's offered
+  because people ask for it and preference matters, with a little extra spacing. Both apply to the planner and the popup.
 - Sidebar colors (decided 2026-12-08): each color theme gives the sidebar a soft tint of
   its own color (light and dark); Custom has a Sidebar color picker (dark mode sinks it
   into the dark); Plain and Neon keep a plain card. Inside the sidebar the usual color

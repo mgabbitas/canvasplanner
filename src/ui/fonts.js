@@ -2,8 +2,9 @@
 // fonts.css; the keys match FONT_KEYS in src/storage/schema.js.
 export const FONTS = [
   ['system', 'System', 'Your computer\'s own font'],
-  ['atkinson', 'Atkinson Hyperlegible', 'Made to be easy to read'],
   ['lexend', 'Lexend', 'Wide and calm, for reading'],
-  ['nunito', 'Nunito', 'Rounded and friendly'],
+  ['opendyslexic', 'OpenDyslexic', 'Heavy letter bottoms, made for dyslexia'],
+  ['comic', 'Comic Neue', 'Casual, like neat handwriting'],
   ['lora', 'Lora', 'A book-like serif'],
+  ['mono', 'Courier Prime', 'A typewriter: every letter the same width'],
 ];

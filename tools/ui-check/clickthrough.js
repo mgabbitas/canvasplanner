@@ -375,6 +375,20 @@ async function run() {
   await go('#stats');
   check('stats: cards', !!document.querySelector('.stat-cards'));
   check('stats: tables', $$('.stat-table').length === 2);
+  // The grade chart: pointing at it names the nearest graded day under it, at once.
+  document.querySelector('[data-key="grades-show"]')?.click(); await wait(250);
+  const plot = document.querySelector('[data-key="gplot"]');
+  if (plot) {
+    const box = plot.getBoundingClientRect();
+    const before = plot.parentElement.querySelector('.gread').textContent;
+    plot.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: box.left + 2, clientY: box.top + 10 }));
+    const during = plot.parentElement.querySelector('.gread').textContent;
+    check('grade chart: pointing names the day at once', during !== before && !!plot.querySelector('.gpt.on') && !/mores/.test(during), during);
+    plot.dispatchEvent(new PointerEvent('pointerleave'));
+    check('grade chart: leaving shows the latest again', plot.parentElement.querySelector('.gread').textContent === before);
+  } else check('grade chart present', false);
+  document.querySelector('[data-key="grades-toggle"]')?.click(); await wait(250);
+  check('grade chart: grades hidden again', window.__store.settings.showGrades === false);
   check('stats: overview first with streaks', $$('.panel.stats h2')[0]?.textContent === 'Overview' && !!document.querySelector('.streak-cards'));
   check('stats: Week and Day streaks with flames', ['stats-weeks', 'stats-days'].every((k) => !!document.querySelector(`[data-key="${k}"] .streak-big .icon`))
     && document.querySelector('[data-key="stats-weeks"] .streak-label')?.textContent === 'Week');

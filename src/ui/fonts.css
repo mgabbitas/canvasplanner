@@ -1,19 +1,26 @@
 /* Fonts you can pick in Settings → Appearance (src/ui/fonts.js). Bundled, never fetched
    from the web; each file loads only when its font is picked. SIL Open Font License 1.1:
-   see fonts/*-LICENSE.txt. Latin letters; anything else falls back to the system font. */
-@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("fonts/atkinson.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+   see fonts/*-LICENSE.txt. Latin letters; anything else falls back to the system font.
+   OpenDyslexic and Courier Prime run wide, so size-adjust keeps lines about as long. */
 @font-face { font-family: "Lexend"; src: url("fonts/lexend.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Nunito"; src: url("fonts/nunito.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; }
 @font-face { font-family: "Lora"; src: url("fonts/lora.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "OpenDyslexic"; src: url("fonts/opendyslexic-400.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 90%; }
+@font-face { font-family: "OpenDyslexic"; src: url("fonts/opendyslexic-700.woff2") format("woff2"); font-weight: 500 700; font-display: swap; size-adjust: 90%; }
+@font-face { font-family: "Comic Neue"; src: url("fonts/comic-neue-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Comic Neue"; src: url("fonts/comic-neue-700.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("fonts/courier-prime-400.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 92%; }
+@font-face { font-family: "Courier Prime"; src: url("fonts/courier-prime-700.woff2") format("woff2"); font-weight: 500 700; font-display: swap; size-adjust: 92%; }
 
-:root[data-font="atkinson"] body { font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif; }
 :root[data-font="lexend"] body { font-family: "Lexend", system-ui, sans-serif; }
-:root[data-font="nunito"] body { font-family: "Nunito", system-ui, sans-serif; }
+:root[data-font="opendyslexic"] body { font-family: "OpenDyslexic", system-ui, sans-serif; letter-spacing: -0.04em; word-spacing: -0.1em; }
+:root[data-font="comic"] body { font-family: "Comic Neue", "Comic Sans MS", system-ui, sans-serif; }
 :root[data-font="lora"] body { font-family: "Lora", Georgia, serif; }
+:root[data-font="mono"] body { font-family: "Courier Prime", "Courier New", monospace; }
 
 /* The font cards in Settings show each name in its own font. */
 .font-card[data-sample="system"] .font-name { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-.font-card[data-sample="atkinson"] .font-name { font-family: "Atkinson Hyperlegible Next", sans-serif; }
 .font-card[data-sample="lexend"] .font-name { font-family: "Lexend", sans-serif; }
-.font-card[data-sample="nunito"] .font-name { font-family: "Nunito", sans-serif; }
+.font-card[data-sample="opendyslexic"] .font-name { font-family: "OpenDyslexic", sans-serif; }
+.font-card[data-sample="comic"] .font-name { font-family: "Comic Neue", "Comic Sans MS", sans-serif; }
 .font-card[data-sample="lora"] .font-name { font-family: "Lora", serif; }
+.font-card[data-sample="mono"] .font-name { font-family: "Courier Prime", monospace; }
