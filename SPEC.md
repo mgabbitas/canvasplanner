@@ -386,6 +386,18 @@ Catch up group says it). Work due today has a red "due today" chip but a normal 
   grow together; the root is 16px × the scale), and a font: System, Atkinson
   Hyperlegible, Lexend, Nunito, Oswald, Lora (bundled woff2, SIL OFL, Latin subset, never
   fetched) or Georgia. Both apply to the planner and the popup.
+- Sidebar colors (decided 2026-12-08): each color theme gives the sidebar a soft tint of
+  its own color (light and dark); Custom has a Sidebar color picker (dark mode sinks it
+  into the dark); Plain and Neon keep a plain card. Inside the sidebar the usual color
+  variables are swapped for sidebar ones (`:root[data-side] .sidebar`), with text, muted
+  text and the accent kept at 4.5:1 (theme.js `sidebarFor`, color.js `sidebarVars`).
+- Shelby theme (decided 2026-12-08, for a friend): always light, her BetterCampus pinks
+  exactly (background #f1e9e9, sidebar #f490b3 with white text, text #ff0088, headings
+  #ff0095, a #ff007b line under the page title). Hidden until "!shelby!" is typed in
+  search (case ignored): it switches to Shelby, says "Welcome, Shelby!!" with Undo, and
+  stays in the theme list (`shelbyUnlocked`, synced). "Easier-to-read text" (only shown
+  with Shelby, `readableText`) deepens text, links and muted text to 4.5:1 and makes the
+  sidebar text dark plum. Her name only, nothing personal, is in the code.
 - Search (decided 2026-12-08): a magnifier at the right of the title row (every view
   but Settings) opens a box. While it has text, the results replace the page (title
   "Search"): every word must be in the title, or in the description and task notes with

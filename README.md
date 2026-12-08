@@ -101,7 +101,7 @@ Everything is in **Settings** (left sidebar). Changes save automatically.
 | **Week** | A card per day: drag the slider for how much homework time you have, mark days off, and pick the day to finish by (Wednesday by default). |
 | **Rules** | How long things take. Pick a class to see its rules, e.g. "*report* → 25 min" for Physics, or use All classes for rules like "any *quiz* → 15 min" and the default time per assignment type. |
 | **Classes** | Hide classes you don't want planned, give them shorter names, and pick a color for each. |
-| **Appearance** | Light, dark or system mode; a theme (Plain, Ocean, Forest, Sunset, Lavender, Fall, Christmas, Patriotic, Neon, or your own colors); text size; a font (including easy-to-read ones); a few holiday surprises, and falling snow and leaves. |
+| **Appearance** | Light, dark or system mode; a theme (Plain, Ocean, Forest, Sunset, Lavender, Fall, Christmas, Patriotic, Neon, or your own colors); each theme's own sidebar color (pick yours in Custom); text size; a font (including easy-to-read ones); a few holiday surprises, and falling snow and leaves. |
 | **General** | Whether visiting Canvas opens the planner, celebrations and late-night notes, whether new tabs show the planner, the same settings on your other computers (through the browser's own sync), **Take the tour**, and **Report a problem**. |
 | **Data** | Export a backup, import one (for example on a new computer), download your plan as a calendar file (.ics), reset settings, or clear your data on this computer (or on every computer). |
 

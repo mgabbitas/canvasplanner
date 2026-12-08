@@ -149,6 +149,16 @@ async function run() {
   check('search: no match says so', /Nothing unfinished matches/.test(document.querySelector('[data-key="search-empty"]')?.textContent ?? ''));
   document.querySelector('[data-key="search-input"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await wait(200);
   check('search: Escape closes it', !document.querySelector('[data-key="search-input"]') && !!document.querySelector('.day-tab') && document.activeElement?.dataset.key === 'search-open');
+  // "!shelby!" in search: her theme, a welcome, and Undo.
+  const lookBefore = window.__store.settings.look;
+  document.querySelector('[data-key="search-open"]')?.click(); await wait(100);
+  const code = document.querySelector('[data-key="search-input"]');
+  code.value = '!Shelby!'; fire(code, 'input'); await wait(300);
+  check('shelby: code unlocks and switches', window.__store.settings.shelbyUnlocked === true && window.__store.settings.look === 'shelby' && document.documentElement.dataset.look === 'shelby');
+  check('shelby: welcome', /Welcome, Shelby!!/.test(document.querySelector('.toast')?.textContent ?? ''));
+  check('shelby: always light, pink sidebar', document.documentElement.dataset.mode === 'light' && getComputedStyle(document.querySelector('.sidebar')).backgroundColor === 'rgb(244, 144, 179)');
+  document.querySelector('[data-key="toast-Undo"]')?.click(); await wait(300);
+  check('shelby: Undo goes back, stays unlocked', window.__store.settings.look === lookBefore && window.__store.settings.shelbyUnlocked === true);
   check('sidebar nav', $$('.nav-link').length === 6 && !!document.querySelector('[data-key="open-canvas"]'));
   check('class legend', $$('.legend li').length > 0, `${$$('.legend li').length} classes`);
   check('rail forecast', !!document.querySelector('#rail .forecast'));

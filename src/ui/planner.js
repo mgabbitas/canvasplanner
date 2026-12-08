@@ -12,7 +12,8 @@ import { renderSettings, resetSettingsDraft } from './settings.js';
 import { renderStats } from './statsview.js';
 import { renderClass, emptyClassFilter } from './classview.js';
 import { renderCatchUp } from './catchup.js';
-import { renderSearchResults, searching, emptySearch } from './search.js';
+import { renderSearchResults, searching, emptySearch, searchCodes } from './search.js';
+import { showToast } from './toast.js';
 import { applyTheme } from './theme.js';
 import { app, view, settingsTab, classId, saveState, sync, courseName, recordDay, firstRun } from './app.js';
 import { finishDay, openLog, panel } from './items.js';
@@ -159,6 +160,17 @@ function render() {
 }
 
 // --- startup -----------------------------------------------------------------------
+
+// Typing "!shelby!" in search: the Shelby theme, a welcome, and it stays in the theme
+// list from then on. Undo goes back to the theme you had.
+searchCodes['!shelby!'] = () => {
+  const before = app.state.settings.look;
+  saveState({ settings: { ...app.state.settings, shelbyUnlocked: true, look: 'shelby' } });
+  showToast({
+    message: 'Welcome, Shelby!! 💗 Your theme is on, and it\'s in Settings → Appearance now.',
+    actions: before === 'shelby' ? [] : [{ label: 'Undo', onclick: () => saveState({ settings: { ...app.state.settings, look: before } }) }],
+  });
+};
 
 /**
  * New tab page switched off (Settings → General): a browser add-on can't give the new tab

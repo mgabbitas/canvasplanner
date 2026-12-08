@@ -75,3 +75,29 @@ export function palette({ tint, accent, accentDark = accent }, dark) {
 export function accentAdjusted({ tint, accent }, dark) {
   return palette({ tint, accent }, dark)['--accent'].toLowerCase() !== accent.toLowerCase();
 }
+
+/**
+ * The sidebar in its own color: inside it the usual variables are swapped for these
+ * (see `:root[data-side] .sidebar` in planner.css), so everything in it follows. Text
+ * picks light or dark by contrast unless the theme names one; the accent (active page,
+ * links) and muted text keep 4.5:1 against the sidebar where they can.
+ */
+export function sidebarVars(bg, { text = null, accent = null } = {}) {
+  const t = text ?? (contrast(LIGHT.white, bg) > contrast(LIGHT.text, bg) ? LIGHT.white : LIGHT.text);
+  const lightText = contrast(t, '#000000') > contrast(t, '#ffffff');
+  const a = accent ? ensureContrast(accent, bg, 4.5, t) : t;
+  return {
+    '--side-bg': bg,
+    '--side-text': t,
+    '--side-muted': ensureContrast(mix(t, bg, 0.3), bg, 4.5, t),
+    '--side-hover': mix(bg, t, 0.08),
+    '--side-active-bg': mix(bg, t, 0.14),
+    '--side-accent': a,
+    '--side-on-accent': contrast(LIGHT.white, a) >= contrast('#0f1217', a) ? LIGHT.white : '#0f1217',
+    '--side-surface': lightText ? mix(bg, '#ffffff', 0.16) : mix(bg, '#ffffff', 0.55),
+    '--side-border': mix(bg, t, 0.18),
+  };
+}
+
+/** A theme's sidebar color in dark mode: its light color sunk into the dark base. */
+export const darkSidebar = (light) => mix(light, '#16191d', 0.8);

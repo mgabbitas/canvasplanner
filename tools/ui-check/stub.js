@@ -32,6 +32,10 @@
   // ?look=fall&mode=dark: start in a theme (for screenshots).
   if (q.get('look') && store.settings) store.settings.look = q.get('look');
   if (q.get('mode')) (store.settings ??= {}).theme = q.get('mode');
+  // ?shelby&readable&sidebar=%23hex: Shelby unlocked, easier-to-read text, Custom sidebar color.
+  if (q.has('shelby') && store.settings) store.settings.shelbyUnlocked = true;
+  if (q.has('readable') && store.settings) store.settings.readableText = true;
+  if (q.get('sidebar') && store.settings) store.settings.customSidebar = q.get('sidebar');
   // ?text=120&font=lexend: text size and font (for screenshots).
   if (q.get('text') && store.settings) store.settings.textScale = Number(q.get('text'));
   if (q.get('font') && store.settings) store.settings.font = q.get('font');

@@ -8,7 +8,7 @@ import { DEFAULT_SETTINGS, TIME_PRESETS } from '../storage/defaults.js';
 import { buildExport, applyImport, MAX_IMPORT_BYTES } from '../storage/transfer.js';
 import { el, select, WEEKDAYS, TYPE_LABELS, minutesLabel, readInt } from './dom.js';
 import { FONTS } from './fonts.js';
-import { ACCENTS, ACCENT_COLORS, THEMES, CLASS_COLORS, courseColorKey, courseColor, lookColors, neonVars } from './theme.js';
+import { ACCENTS, ACCENT_COLORS, THEMES, CLASS_COLORS, courseColorKey, courseColor, lookColors, neonVars, shelbyVars, sidebarFor } from './theme.js';
 import { palette, accentAdjusted } from './color.js';
 import { showToast } from './toast.js';
 import { app, tryDemo, leaveDemo } from './app.js';
@@ -434,15 +434,17 @@ function themeCard(ctx, key) {
   const s = ctx.state.settings;
   const t = THEMES[key];
   const colors = lookColors(key, s);
-  const p = key === 'neon' ? neonVars(s) : t.vars ?? (colors ? palette(colors, false) : { '--bg': '#f5f6f8', '--surface': '#ffffff', '--accent': ACCENT_COLORS[s.accent] });
+  const p = key === 'neon' ? neonVars(s) : key === 'shelby' ? shelbyVars(s) : t.vars ?? (colors ? palette(colors, false) : { '--bg': '#f5f6f8', '--surface': '#ffffff', '--accent': ACCENT_COLORS[s.accent] });
+  const side = sidebarFor(key, s, false, p['--accent'])?.['--side-bg'] ?? p['--surface'];
   const on = s.look === key;
   return el('button', {
     role: 'radio', 'aria-checked': String(on), className: `theme-card${on ? ' on' : ''}`, 'data-key': `look-${key}`,
     onclick: () => updateSettings(ctx, { look: key }),
   },
-    el('span', { className: 'theme-preview', 'aria-hidden': 'true', style: `--p-bg:${p['--bg']};--p-surface:${p['--surface']};--p-accent:${p['--accent']}` },
-      el('span', {}), el('span', {})),
-    el('span', { className: 'theme-name' }, t.label, t.seasonal ? el('small', {}, ' · seasonal') : t.alwaysDark ? el('small', {}, ' · always dark') : null),
+    el('span', { className: 'theme-preview', 'aria-hidden': 'true', style: `--p-bg:${p['--bg']};--p-surface:${p['--surface']};--p-accent:${p['--accent']};--p-side:${side}` },
+      el('span', { className: 'p-side' }), el('span', {}), el('span', {})),
+    el('span', { className: 'theme-name' }, t.label, t.seasonal ? el('small', {}, ' · seasonal')
+      : t.alwaysDark ? el('small', {}, ' · always dark') : t.alwaysLight ? el('small', {}, ' · always light') : null),
   );
 }
 
@@ -470,7 +472,7 @@ function appearanceSection(ctx) {
       'aria-pressed': String(value === k), className: value === k ? 'on' : '', 'data-key': `${key}-${k}`,
       onclick: () => updateSettings(ctx, { [key]: k }),
     }, text)));
-  const picks = Object.keys(THEMES).filter((k) => THEMES[k].pick);
+  const picks = Object.keys(THEMES).filter((k) => THEMES[k].pick && (!THEMES[k].hidden || (k === 'shelby' && s.shelbyUnlocked)));
   const custom = { tint: s.customTint, accent: s.customAccent };
   const adjusted = accentAdjusted(custom, false) || accentAdjusted(custom, true);
   const colorInput = (key, label) => el('label', { className: 'color-pick' },
@@ -493,8 +495,11 @@ function appearanceSection(ctx) {
       : null,
     s.look === 'custom'
       ? el('div', { className: 'field' }, el('span', {}, 'Custom colors'),
-        el('div', { className: 'color-picks' }, colorInput('customAccent', 'Accent'), colorInput('customTint', 'Background tint')),
+        el('div', { className: 'color-picks' }, colorInput('customAccent', 'Accent'), colorInput('customTint', 'Background tint'), colorInput('customSidebar', 'Sidebar')),
         adjusted ? el('small', { 'data-key': 'contrast-note' }, 'Your accent is adjusted a little in light or dark mode so text on it stays readable.') : null)
+      : null,
+    s.look === 'shelby'
+      ? toggleField(ctx, 'readableText', 'Easier-to-read text', 'Deeper pinks for text and links, so small text stands out more.')
       : null,
     textSizeField(ctx),
     fontField(ctx),

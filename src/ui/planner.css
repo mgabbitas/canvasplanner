@@ -114,6 +114,13 @@ input[type=number], input[type=text], input[type=search], select {
   position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 20px;
   padding: 18px 14px; background: var(--surface); border-right: 1px solid var(--border);
 }
+/* A sidebar in its theme's color (theme.js sidebarFor): the usual variables are swapped
+   for the sidebar's own inside it, so links, buttons, counts and the logo all follow. */
+:root[data-side] .sidebar {
+  --text: var(--side-text); --muted: var(--side-muted); --surface: var(--side-surface); --surface-2: var(--side-hover);
+  --accent: var(--side-accent); --accent-soft: var(--side-active-bg); --on-accent: var(--side-on-accent); --border: var(--side-border);
+  background: var(--side-bg); color: var(--text);
+}
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; padding: 0 6px; }
 .logo { width: 1.75rem; height: 1.75rem; flex: none; }
 .logo-bg { fill: var(--accent); }
@@ -701,9 +708,11 @@ dialog.task-dialog::backdrop { background: rgba(10, 14, 20, 0.45); }
 .font-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .font-card .font-name { font-size: 1.0625rem; }
 .settings .font-card small { grid-column: auto; color: var(--muted); font-size: 0.75rem; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-.theme-preview { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; height: 38px; padding: 5px; border-radius: 6px; background: var(--p-bg); }
-.theme-preview span:first-child { background: var(--p-surface); border-radius: 4px; }
-.theme-preview span:last-child { background: var(--p-accent); border-radius: 4px; }
+.theme-preview { display: grid; grid-template-columns: 0.45fr 1fr 1fr; gap: 4px; height: 38px; padding: 5px; border-radius: 6px; background: var(--p-bg); }
+.theme-preview span { border-radius: 4px; }
+.theme-preview .p-side { background: var(--p-side); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); }
+.theme-preview span:nth-child(2) { background: var(--p-surface); }
+.theme-preview span:last-child { background: var(--p-accent); }
 .theme-name { font-size: 0.8125rem; font-weight: 500; }
 .theme-name small { color: var(--muted); font-weight: 400; }
 .color-picks { display: flex; flex-wrap: wrap; gap: 14px; }
@@ -903,3 +912,8 @@ dialog.task-dialog::backdrop { background: rgba(10, 14, 20, 0.45); }
 .gpt:hover::after, .gpt.last::after { opacity: 1; }
 .gneed { font-size: 0.875rem; }
 .gneed select { padding: 2px 4px; font-size: 0.8125rem; }
+
+/* Shelby: hot pink headings and a pink line under the page title, as in her theme. */
+:root[data-look="shelby"] :is(h1, h2, .day-head h2, .class-name) { color: var(--heading); }
+:root[data-look="shelby"] #header { padding-bottom: 14px; border-bottom: 2px solid var(--rule); }
+:root[data-look="shelby"] .panel { box-shadow: 0 2px 8px rgb(255 0 136 / 0.08); }

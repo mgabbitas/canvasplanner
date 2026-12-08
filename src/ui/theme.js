@@ -1,5 +1,5 @@
 // Theme, accent and class colors. Pure helpers plus applyTheme() for the page.
-import { palette, mix, ensureContrast, contrast } from './color.js';
+import { palette, mix, ensureContrast, contrast, sidebarVars, darkSidebar } from './color.js';
 import { activeLook, HOLIDAY_LOOK } from '../planner/seasons.js';
 import { toLocalDate } from '../planner/dates.js';
 
@@ -31,6 +31,9 @@ export const THEMES = {
       '--text': '#eef0ff', '--muted': '#a6abcc', '--accent': '#22d3ee', '--accent-soft': '#0c2a33', '--on-accent': '#06060c',
     },
   },
+  // Always light, in Shelby's own pinks (from her BetterCampus theme). Hidden until
+  // "!shelby!" is typed in search (settings.shelbyUnlocked).
+  shelby: { label: 'Shelby', pick: true, hidden: true, alwaysLight: true, tint: '#f490b3', accent: '#ff0095', sidebar: '#f490b3' },
   custom: { label: 'Custom', pick: true },
   halloween: { label: 'Halloween', holiday: true, tint: '#7c3aed', accent: '#c2410c', accentDark: '#fb923c' },
   thanksgiving: { label: 'Thanksgiving', holiday: true, tint: '#a16207', accent: '#9a3412' },
@@ -95,8 +98,7 @@ const prefersDark = () => typeof matchMedia === 'function' && matchMedia('(prefe
 export function applyTheme(settings, date = toLocalDate(Date.now()), preview = null) {
   const root = document.documentElement;
   const look = preview && HOLIDAY_LOOK[preview] ? HOLIDAY_LOOK[preview] : activeLook(settings, date);
-  const forceDark = THEMES[look]?.alwaysDark;
-  const mode = forceDark ? 'dark' : settings.theme;
+  const mode = THEMES[look]?.alwaysDark ? 'dark' : THEMES[look]?.alwaysLight ? 'light' : settings.theme;
   if (mode === 'light' || mode === 'dark') root.dataset.theme = mode;
   else delete root.dataset.theme;
   const dark = mode === 'dark' || (mode !== 'light' && prefersDark());
@@ -108,9 +110,11 @@ export function applyTheme(settings, date = toLocalDate(Date.now()), preview = n
   if (settings.font && settings.font !== 'system') root.dataset.font = settings.font;
   else delete root.dataset.font;
   for (const name of PALETTE_VARS) root.style.removeProperty(name);
-  const vars = look === 'neon' ? neonVars(settings)
+  const vars = look === 'neon' ? neonVars(settings) : look === 'shelby' ? shelbyVars(settings)
     : THEMES[look]?.vars ?? (colors ? palette(colors, dark) : accentVars(ACCENT_COLORS[settings.accent] ?? ACCENT_COLORS.blue, dark));
-  for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
+  const side = sidebarFor(look, settings, dark, vars['--accent']);
+  for (const [name, value] of Object.entries({ ...vars, ...side })) root.style.setProperty(name, value);
+  if (side) root.dataset.side = ''; else delete root.dataset.side;
   shownTint = colors?.tint ?? null;
   return look;
 }
@@ -148,4 +152,47 @@ export function neonVars(settings) {
   };
 }
 
-const PALETTE_VARS = ['--bg', '--surface', '--surface-2', '--border', '--bar', '--text', '--muted', '--accent', '--accent-soft', '--on-accent', '--glow', '--glow-2', '--glow-2-soft', '--track', '--haze-1', '--haze-2'];
+const PALETTE_VARS = ['--bg', '--surface', '--surface-2', '--border', '--bar', '--text', '--muted', '--accent', '--accent-soft', '--on-accent', '--glow', '--glow-2', '--glow-2-soft', '--track', '--haze-1', '--haze-2',
+  '--heading', '--rule', '--side-bg', '--side-text', '--side-muted', '--side-hover', '--side-active-bg', '--side-accent', '--side-on-accent', '--side-surface', '--side-border'];
+
+/**
+ * A theme's sidebar color, as sidebar variables (null: the sidebar is a plain card, as
+ * in Plain and Neon). Color themes get a soft tint of their own color; Custom uses
+ * yours; Shelby has her pink with white text (dark plum with "Easier-to-read text").
+ */
+export function sidebarFor(look, settings, dark, accent) {
+  if (look === 'shelby') {
+    return sidebarVars(THEMES.shelby.sidebar, settings.readableText ? { text: '#5c0b35', accent: '#5c0b35' } : { text: '#ffffff', accent: '#ffffff' });
+  }
+  if (look === 'custom') {
+    const c = settings.customSidebar ?? '#eef2f8';
+    return sidebarVars(dark ? darkSidebar(c) : c, { accent });
+  }
+  const tint = THEMES[look]?.tint;
+  if (!tint || look === 'neon') return null;
+  return sidebarVars(dark ? mix(tint, '#16191d', 0.84) : mix(tint, '#ffffff', 0.8), { accent });
+}
+
+/**
+ * Shelby: light pinks with hot pink text, headings and lines, exactly as in her theme.
+ * Pink text on pink is light on contrast, so "Easier-to-read text" deepens text, muted
+ * text and the accent to 4.5:1 while keeping them pink.
+ */
+export function shelbyVars(settings) {
+  const surface = '#f7f1f1';
+  const base = {
+    '--bg': '#f1e9e9', '--surface': surface, '--surface-2': '#f6e3ea', '--border': '#efc3d5', '--bar': '#f6c5d8',
+    '--text': '#ff0088', '--muted': '#fc369d', '--accent': '#ff0095', '--heading': '#ff0095', '--rule': '#ff007b',
+  };
+  if (settings.readableText) {
+    base['--text'] = ensureContrast('#ff0088', surface, 7, '#000000');
+    base['--muted'] = ensureContrast('#fc369d', '#f6e3ea', 4.5, '#000000');
+    base['--accent'] = ensureContrast('#ff0095', surface, 4.5, '#000000');
+    base['--heading'] = base['--accent'];
+  }
+  return {
+    ...base,
+    '--accent-soft': mix(base['--accent'], surface, 0.88),
+    '--on-accent': contrast('#ffffff', base['--accent']) >= 3 ? '#ffffff' : '#0f1217',
+  };
+}
